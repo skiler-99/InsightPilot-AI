@@ -1,10 +1,12 @@
 # Project progress
 
-**Current phase** — Phase 0 · Project Foundation
+**Phase 0 — Project Foundation** · Completed
 
-**Last updated** — 2026-12-21
+**Phase 1 — Environment and Dependency Management** · Ready to begin, implementation pending
 
-## Completed work
+**Last updated** — 2026-12-22
+
+## Phase 0 milestones
 
 - Established the repository layout and `insightpilot` package metadata at
   development version `0.1.0`.
@@ -12,12 +14,18 @@
   Ruff configuration and a comment-only dependency file.
 - Documented the vision, architecture, technology candidates, roadmap,
   accepted decisions and mentor-led workflow.
+- Completed the mentor-led review of all eight project documents and root
+  configuration files. Validated the Git exclusions.
+- Published all 25 expected files to
+  [Skiler-99/InsightPilot-AI](https://github.com/Skiler-99/InsightPilot-AI)
+  on `main` in the [initial commit](https://github.com/Skiler-99/InsightPilot-AI/commit/bd777e3b8a24502280aee2fb1af4676ac799c119).
+  The developer independently verified the remote repository.
 
-## Pending tasks
+## Phase 1 tasks
 
-- Review the foundation with the mentor and developer.
-- Agree on the Phase 1 scope and obtain explicit authorization before setting
-  up an environment or selecting dependencies.
+- Agree on the environment setup and initial dependencies with the mentor.
+- Once authorized, document the Windows setup, create the isolated environment
+  and verify the agreed imports and tools.
 
 ## Known issues and limitations
 

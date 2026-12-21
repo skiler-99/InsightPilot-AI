@@ -5,11 +5,13 @@
 InsightPilot AI is a planned business intelligence and decision support platform
 for data analysts, business analysts and business stakeholders.
 
-**Status** · Phase 0 — Project Foundation · Development version `0.1.0`
+**Phase 0 — Project Foundation** is complete. **Phase 1 — Environment and
+Dependency Management** is ready to begin. Implementation is pending.
 
-This repository contains the project scaffold, package metadata and design
-documents. There is no runnable application, database connection or AI service.
-Phase 0 requires no third-party packages.
+The [initial commit](https://github.com/Skiler-99/InsightPilot-AI/commit/bd777e3b8a24502280aee2fb1af4676ac799c119)
+contains the project scaffold, package metadata for development version
+`0.1.0` and design documents. There is no runnable application, database
+connection or AI service yet.
 
 ## The problem
 
@@ -48,8 +50,8 @@ and [technology adoption plan](docs/TECH_STACK.md).
 | 10–14 | Investigation, forecasting, simulation, monitoring and reporting |
 | 15–17 | Evaluation, security testing, deployment and portfolio documentation |
 
-Only Phase 0 is authorized. The [full roadmap](docs/DEVELOPMENT_ROADMAP.md)
-defines deliverables and acceptance criteria for each phase.
+The [full roadmap](docs/DEVELOPMENT_ROADMAP.md) lists each phase's status,
+deliverables and acceptance criteria.
 
 ## Working in this repository
 

@@ -3,19 +3,19 @@
 ## Scope and ownership
 
 InsightPilot AI is a learning-oriented, mentor-led portfolio project.
-The current authorization covers **Phase 0 — Project Foundation only**.
-A roadmap entry does not authorize implementation. Follow the developer's
-latest explicit instructions and update the phase record when scope changes.
+**Phase 0 — Project Foundation** is complete. **Phase 1 — Environment and
+Dependency Management** is ready to begin, with implementation pending.
+Follow the developer's latest explicit instructions. A roadmap entry alone
+does not authorize implementation. Update the phase record when scope changes.
 
 - Inspect the workspace, applicable instructions and Git status before edits.
   Preserve user-created files and unrelated changes.
 - Preserve `.github/modernize/.runtime/` and its contents. Never run or modify
   its scripts. Keep the rest of `.github/` available for future workflows.
-- During Phase 0, limit work to scaffolding, metadata, configuration,
-  documentation and validation. Do not create future subpackages, application
-  features, dummy logic, AI integrations, models or database connections.
-- Do not create environments, install dependencies, select a license, initialize
-  or change remotes, commit or push during Phase 0.
+- Wait for the developer's Phase 1 instructions before creating an environment
+  or installing dependencies. Leave future features to their agreed phases.
+- Obtain the developer's authorization before selecting a license, configuring
+  remotes, committing or pushing changes.
 
 ## Mentor-led workflow
 

@@ -1,6 +1,9 @@
 # Project handoff
 
-**Last updated** — 2026-12-21 · **Authorized scope** — Phase 0 only
+**Last updated** — 2026-12-22
+
+Phase 0 passed mentor-led review and is complete. Phase 1 — Environment and
+Dependency Management is ready to begin. Implementation is pending.
 
 ## Context
 
@@ -11,9 +14,13 @@ and stakeholders answer business questions with traceable evidence.
 
 ## Repository snapshot
 
-The local repository is `InsightPilot-AI`. At initialization Git was on
-`main` with no commits. The only existing working-tree content was under
-`.github/modernize/.runtime/`. Preserve that directory and never run its scripts.
+The [GitHub repository](https://github.com/Skiler-99/InsightPilot-AI) contains
+all 25 foundation files on `main`. The developer independently verified the
+published repository after the initial commit
+[`bd777e3b8a24502280aee2fb1af4676ac799c119`](https://github.com/Skiler-99/InsightPilot-AI/commit/bd777e3b8a24502280aee2fb1af4676ac799c119).
+
+Preserve the ignored local directory `.github/modernize/.runtime/` and never
+run or modify its scripts.
 
 The Phase 0 scaffold includes the README, contributor instructions, design
 documents, logs, Git exclusions and placeholders for assets, data, notebooks,
@@ -48,8 +55,8 @@ different checkout may expose different tools.
    [roadmap](DEVELOPMENT_ROADMAP.md). Check current developer instructions.
 2. Confirm the repository root and inspect Git status and existing work.
    Treat this snapshot as historical if the working tree has changed.
-3. Review Phase 0 with the developer. Phase 1 environment setup and dependency
-   review are pending explicit authorization. Stop at the current phase boundary.
+3. Follow the developer's next mentor-led Phase 1 task. Wait for explicit
+   instructions before setting up an environment or installing dependencies.
 4. Let the developer implement core concepts with the mentor. Assist with
    requested engineering tasks, report actual checks and update the relevant
    records when work changes.

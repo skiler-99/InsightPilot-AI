@@ -1,0 +1,2 @@
+# Phase 0 has no third-party dependencies.
+# Add reviewed dependencies during the mentor-led environment setup in Phase 1.

@@ -1,0 +1,4 @@
+[tool.ruff]
+line-length = 88
+src = ["src"]
+extend-exclude = [".github/modernize/.runtime"]

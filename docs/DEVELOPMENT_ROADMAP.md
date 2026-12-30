@@ -1,6 +1,6 @@
 # Development roadmap
 
-Phases 0 and 1 are complete. Phase 2 remains planned and requires explicit
+Phases 0–4 are complete locally. Phase 5 remains planned and requires explicit
 developer approval. Codex implements approved milestones and documents the
 results for technical review and separate mentor-led study.
 
@@ -8,9 +8,9 @@ results for technical review and separate mentor-led study.
 | --- | --- | --- | --- | --- |
 | 0 · Project Foundation | Establish a maintainable repository. | Directory scaffold, package metadata, ignore rules and project documentation. | Required paths exist, metadata parses, private paths are ignored and existing work is preserved. | Completed |
 | 1 · Environment and Dependency Management | Make local setup reproducible. | Windows setup guide, isolated environment and reviewed dependencies. | A clean setup follows the guide and passes the agreed import and tooling checks. | Completed |
-| 2 · Data Ingestion and Validation | Accept supported business data safely. | File reader, validation rules and example test cases. | Valid inputs load and invalid inputs return actionable errors without corrupting prior data. | Planned |
-| 3 · Automated Data Profiling | Describe data quality and distributions. | Column summaries, missing-value counts and duplicate checks. | Results match hand-calculated expectations on a small reviewed dataset. | Planned |
-| 4 · Interactive Analytics Dashboard | Explore metrics and segments. | Streamlit views, filters and charts. | Totals agree with source calculations after filtering and empty selections are handled. | Planned |
+| 2 · Data Ingestion and Validation | Accept supported business data safely. | File reader, validation rules and example test cases. | Valid inputs load and invalid inputs return actionable errors without corrupting prior data. | Completed |
+| 3 · Automated Data Profiling | Describe data quality and distributions. | Column summaries, missing-value counts and duplicate checks. | Results match hand-calculated expectations on a small reviewed dataset. | Completed |
+| 4 · Interactive Analytics Dashboard | Explore metrics and segments. | Streamlit views, filters and charts. | Totals agree with source calculations after filtering and empty selections are handled. | Completed |
 | 5 · LLM Integration | Introduce configurable model access. | Provider interface, configuration and error handling. | A controlled prompt returns a validated response and provider failures expose no secrets. | Planned |
 | 6 · Business Semantic Layer | Make metric definitions consistent. | Metric catalog, dimensions and aggregation rules. | Equivalent questions resolve to the same definition and ambiguous terms are flagged. | Planned |
 | 7 · Natural Language to SQL | Translate questions into restricted analytical reads. | SQL generation, validation and read-only MySQL access. | Approved queries match reference results and disallowed statements are rejected before execution. | Planned |

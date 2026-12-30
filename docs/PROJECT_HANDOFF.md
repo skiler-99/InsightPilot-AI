@@ -2,8 +2,7 @@
 
 **Last updated** — 2026-12-30
 
-Phase 0 passed mentor-led review. Phase 1 — Environment and Dependency
-Management is complete locally. Phase 2 awaits a new approved milestone.
+Phases 0–4 are complete locally. Phase 5 awaits a new approved milestone.
 
 ## Context
 
@@ -23,23 +22,38 @@ published repository after the initial commit
 Preserve the ignored local directory `.github/modernize/.runtime/` and never
 run or modify its scripts.
 
-Phase 0 closure was recorded in `a5aab23`. The Phase 1 work was verified
-locally. Check Git status and history before assuming it has been published.
+Phase 0 closure was recorded in `a5aab23` and Phase 1 in `0b3ba4b`.
+Check Git status and history before assuming Phases 2–4 have been published.
 
 - The existing Windows `.venv` has an editable install. Follow the
   [setup commands](../README.md#local-development-on-windows) for a new checkout.
 - Flit Core reads version `0.1.0` from `src/insightpilot/__init__.py`.
-  Development dependencies are pinned in `requirements-dev.txt`. There are
-  no third-party runtime dependencies.
+  Development dependencies are pinned in `requirements-dev.txt`. Current
+  runtime pins in `requirements.txt` mirror `pyproject.toml`.
 - `insightpilot.config.configure_logging()` reads only the optional
   `INSIGHTPILOT_LOG_LEVEL` process variable. No credentials are needed.
-- Both Windows development environments passed the import check, `pip check`,
+- In Phase 1 both Windows development environments passed the import check, `pip check`,
   Ruff lint and formatting checks and nine pytest cases. A separate wheel
   install imported from `site-packages` without development dependencies.
   See the [handbook](learning/01_environment_management.md) for details.
-- The GitHub Actions workflow targets `main` pushes and pull requests.
-  A hosted run remains unverified. No application, ingestion logic, database
-  integration or license has been added.
+- Phase 2 exposes `load_table`, `LoadResult`, `IngestionError` and
+  `ReaderUnavailableError` from `insightpilot.ingestion`. Read the
+  [ingestion handbook](learning/02_data_ingestion.md) for CSV text handling,
+  worksheet selection, flat Parquet support and resource limits. Keep private
+  data out of diagnostics and use only synthetic fixtures.
+- Phase 2 local checks passed on Windows, including Ruff, 75 pytest cases and
+  an isolated regular installation reading all three formats without dev tools.
+  The selected-sheet merged-header correction raised the count to 77.
+- Phase 3 exposes `profile` and `interpret` in `insightpilot.analytics`.
+  Quality counts always refer to source cells in the current row selection.
+- Phase 4 runs from [app.py](../app.py) with the
+  [local launch instructions](../README.md#launch-the-dashboard).
+  The existing CI commands passed locally with 103 tests. The regular wheel
+  smoke test and browser checks are recorded in [progress](PROGRESS.md).
+  The workflow targets `main` pushes and pull requests. Hosted results
+  for this work remain unverified.
+- No automatic cleaning, database or AI integration is implemented.
+  Provider research remains exploratory. No license has been chosen.
 
 ## Engineering decisions
 
@@ -70,4 +84,5 @@ different checkout may expose different tools.
 3. Review any available CI result separately from local checks. Preserve the
    existing environment and confirm the active interpreter before installing.
 4. Await the developer's next approved scope. Implement only the authorized
-   tasks, report actual checks and update the records and teaching material.
+   tasks, report actual checks and update the records. Educational materials
+   are paused until requested again.

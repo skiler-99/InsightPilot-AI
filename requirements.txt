@@ -1,2 +1,9 @@
-# InsightPilot AI currently has no third-party runtime dependencies.
-# Keep this runtime install list aligned with [project].dependencies in pyproject.toml.
+# Runtime pins mirror [project].dependencies in pyproject.toml.
+pandas==3.1.2
+openpyxl==3.1.5
+defusedxml==0.7.1
+pyarrow==27.0.0
+streamlit==1.59.1
+# Keep Streamlit's media response middleware compatible with Starlette.
+starlette==1.7.0
+plotly==7.3.0

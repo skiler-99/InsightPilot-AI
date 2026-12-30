@@ -5,6 +5,10 @@ command? Which copy of InsightPilot does it import? Can another developer
 repeat the setup? This chapter follows the Windows installation verified on
 2026-12-30. The package is version `0.1.0`.
 
+The dependency diagram and test counts below describe the Phase 1 baseline.
+Phase 2 added runtime dependencies and ingestion tests. See the
+[ingestion handbook](02_data_ingestion.md) for the current verification.
+
 ## 1. Start with the interpreter
 
 Open PowerShell at the repository root. Check that the base interpreter is

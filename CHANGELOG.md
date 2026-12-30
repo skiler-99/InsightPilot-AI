@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- Rejected horizontal and vertical row-one merges on the selected Excel
+  sheet while allowing unaffected worksheets in the same file.
+
 ### Changed
 
 - Marked Phase 0 complete after mentor-led review and publication of all 25
@@ -12,6 +17,14 @@
 
 ### Added
 
+- Phase 4 local Streamlit dashboard with synthetic orders, file selection,
+  filters, Plotly charts, aggregate JSON and Streamlit AppTest coverage.
+- Phase 3 type-aware profiling, numeric summaries and reversible text
+  interpretations with separate conversion failure counts.
+
+- Phase 2 local CSV, XLSX and Parquet ingestion with structural checks,
+  privacy-safe error messages, file and table limits, synthetic tests and
+  a [reader handbook](docs/learning/02_data_ingestion.md).
 - Phase 0 repository structure and `insightpilot` package metadata for
   development version `0.1.0`.
 - Git exclusions for local data, secrets, generated files and the existing

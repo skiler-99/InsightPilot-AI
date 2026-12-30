@@ -2,14 +2,19 @@
 
 ## Modular monolith
 
-InsightPilot AI is planned as one Python application with explicit internal
+InsightPilot AI is one Python application with explicit internal
 module boundaries. A single deployment keeps local development manageable.
-Streamlit pages will collect input and display results. Business rules will live
+Streamlit collects input and displays results. Business rules live
 in the `insightpilot` package so they can be tested independently of the UI.
 
 Phase 0 established `src/insightpilot/__init__.py`. Phase 1 added packaging
-and `config.py` for the package log level. The diagram and module names below
-describe future work. Arrows indicate calls or handoffs.
+and `config.py` for the package log level. Phase 2 added a local
+[ingestion API](learning/02_data_ingestion.md) that callers can use without
+Streamlit. Phases 3 and 4 added profiling and the local dashboard.
+
+The current path is `app.py` → `dashboard` → validated table → optional
+interpretations → shared row mask → profile, views and JSON. A failed read
+keeps the old session table. The diagram below includes future components.
 
 ```mermaid
 flowchart TD
@@ -32,17 +37,18 @@ flowchart TD
     AI --> Provider[Configured model provider]
 ```
 
-## Planned package responsibilities
+## Package responsibilities
 
 Introduce each subpackage when its first approved use case requires it.
 
 | Subpackage | Responsibility |
 | --- | --- |
-| `ingestion` | Read supported files, validate structure and report input errors. |
-| `analytics` | Calculate profiles, summaries and segment comparisons. |
+| `ingestion` | Implemented in Phase 2. Read a bounded local snapshot and return a validated pandas DataFrame or an actionable error. |
+| `analytics` | Implemented in Phases 3–4. Profile source data, preview interpretations, apply filters and export aggregate counts independently of Streamlit. |
+| `dashboard` | Implemented in Phase 4. Handle uploads, synthetic orders, session state, Streamlit widgets and Plotly charts. |
 | `database` | Own connections, enforce query policy and execute approved reads. |
 | `semantic` | Define metrics, dimensions, units and valid aggregations. |
-| `visualization` | Turn analysis results into chart specifications for the UI. |
+| `visualization` | Future shared chart specifications if another interface needs them. Current charts live in `dashboard`. |
 | `ai` | Isolate model providers, prompts and response validation. |
 | `rag` | Index documents, retrieve passages and preserve source references. |
 | `agents` | Coordinate approved tools, session context and investigation limits. |

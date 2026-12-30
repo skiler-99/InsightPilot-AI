@@ -92,3 +92,83 @@ without echoing its value and leave handlers to the host.
 **Consequences** — No extra dependency, file access or logging side effect
 is needed on import. Future callers must keep sensitive content out of log
 messages. The level setting does not redact arbitrary messages.
+
+## ADR 007 — Use one local reader per format
+
+**Date recorded** — 2026-12-30 · **Status** — Accepted
+
+**Context** — Phase 2 needs to validate original headers and row widths,
+select Excel sheets and preserve typed Parquet columns for a Python caller.
+
+**Decision** — Return pandas DataFrames. Parse CSV with Python's `csv`
+module, use openpyxl for read-only XLSX with defusedxml preflight, and use
+PyArrow for Parquet metadata, batches and nullable columns. Pin these direct
+dependencies in both installation paths. Keep all three formats available
+in a regular installation.
+
+**Consequences** — The package now installs binary wheels even for CSV-only
+users. A second Parquet backend, a SQL engine and a validation framework
+would duplicate work here. Revisit DuckDB only if an approved task needs it.
+
+## ADR 008 — Validate a bounded snapshot without implicit cleaning
+
+**Date recorded** — 2026-12-30 · **Status** — Accepted
+
+**Context** — Automatic header repair and type inference can obscure input
+errors or remove leading zeros. Compressed file sizes can understate the
+amount of data a reader will materialize.
+
+**Decision** — Read a local regular file into a bounded snapshot. Reject
+ambiguous headers, validate resource limits and preserve nonempty CSV text.
+Keep results caller-owned, use stable input error codes and disclose no raw
+data in diagnostic messages. See the [limits](learning/02_data_ingestion.md#limits).
+
+**Consequences** — Callers can retain the previous result on failure. Some
+valid exports require splitting or re-exporting. The safeguards limit ordinary
+expansion but cannot guarantee a process memory ceiling for hostile files.
+
+## ADR 009 — Reject merges on the selected Excel header
+
+**Date recorded** — 2026-12-30 · **Status** — Accepted
+
+**Context** — Read-only iteration can hide merges extending across or below row one.
+
+**Decision** — Record affected ZIP parts during XML preflight. Match the chosen
+sheet through openpyxl 3.1.5's private `_worksheet_path` and raise `header`.
+
+**Consequences** — Other sheets remain selectable. Run both horizontal and
+vertical merge regressions before changing the openpyxl pin.
+
+## ADR 010 — Keep source quality separate from interpretation
+
+**Date recorded** — 2026-12-30 · **Status** — Accepted
+
+**Context** — CSV preserves literal text. A parse failure must remain
+distinguishable from an empty cell.
+
+**Decision** — Compare original values by type and value, with a common missing
+marker. Confirmed interpretations supply aligned values and failure flags.
+Calculate finite statistics with 38-digit decimal arithmetic and interpolate
+quartiles at (count − 1) × probability. Treat boolean, binary, temporal and
+mixed text/numeric columns as non-measures.
+
+**Consequences** — Repeated rows count after the first. One distinct non-null
+value means constant. All-null columns have zero distinct values. Empty samples
+have no percentages. Views can be removed without reconstructing source data.
+The UI shows up to 12 significant digits and charts use floating-point values.
+
+## ADR 011 — Keep the dashboard local and session-scoped
+
+**Date recorded** — 2026-12-30 · **Status** — Accepted
+
+**Context** — All views need the same filtered rows and ingestion policy.
+
+**Decision** — Bind Streamlit to loopback, disable telemetry and keep tables
+in session state. Pass closed temporary files to the existing reader. Apply
+one mask to source and interpretations and export quality counts by position.
+Pin Starlette 1.7.0 alongside Streamlit 1.59.1. With Starlette 1.11.2 the
+icon request returned HTTP 500 because response headers were skipped.
+
+**Consequences** — No shared data cache or durable workspace. Recompute on
+interaction within the existing limits. Include the UI dependencies in the
+regular install. Recheck the HTTP response test and browser before upgrades.

@@ -2,14 +2,19 @@
 
 ## Selected direction
 
-The installed package has **no third-party runtime dependencies**. Build
-and development tools have separate roles. See the
-[environment handbook](learning/01_environment_management.md) for the setup
-commands, observed transitive versions and limits of the pins.
+The runtime pins in `requirements.txt` mirror the package metadata. See the
+[ingestion handbook](learning/02_data_ingestion.md) for the reader choices
+and [environment handbook](learning/01_environment_management.md) for setup.
 
 | Technology | Purpose | Adoption |
 | --- | --- | --- |
 | Python | Language and standard library, including `os` and `logging` | Phase 1 minimum 3.13, tested on 3.13.14 |
+| pandas | DataFrame output, nullable text and Arrow-backed columns | Phase 2 runtime, 3.1.2 |
+| Python `csv` | Strict CSV parsing before constructing a DataFrame | Phase 2, standard library |
+| openpyxl | Read-only Excel worksheets with cell types | Phase 2 runtime, 3.1.5 |
+| defusedxml | Reject DTDs and XML entities in workbook parts | Phase 2 runtime, 0.7.1 |
+| PyArrow | Inspect Parquet metadata and read bounded batches | Phase 2 runtime, 27.0.0 |
+| NumPy | Transitive dependency of pandas | 2.6.0 observed on Windows, no direct usage yet |
 | venv and pip | Isolate packages and install local builds | Phase 1, pip 26.1.2 observed in both Windows development environments |
 | Flit Core | Build wheels and editable installs from `src/insightpilot` | Phase 1 build dependency, pinned to 3.12.0 |
 | Ruff | Lint and check formatting | Phase 1 development dependency, pinned to 0.17.8 |
@@ -17,7 +22,10 @@ commands, observed transitive versions and limits of the pins.
 | GitHub Actions | Run checks on pushes and pull requests targeting `main` | Phase 1 workflow configured, hosted run pending |
 | Git | Local version control | Existing in Phase 0 |
 | Windows PowerShell and VS Code | Primary local shell and editor | Developer environment |
-| Streamlit | Selected frontend for dashboards and interactive pages | Planned for Phase 4 |
+| Python `decimal` | Numeric profiles and linear quartile interpolation | Phase 3, standard library |
+| Streamlit | Local dashboard, session state and AppTest | Phase 4 runtime, 1.59.1 |
+| Starlette | Streamlit server compatibility for media responses | Phase 4 transitive pin, 1.7.0 |
+| Plotly | Interactive grouped bars, histograms, trends and missingness | Phase 4 runtime, 7.3.0 |
 | MySQL | Selected relational database for analytical reads | Planned for Phase 7 |
 
 ## Candidates for evaluation
@@ -29,11 +37,8 @@ locally when practical.
 | Technology | Intended purpose | Phase |
 | --- | --- | --- |
 | Python-dotenv | Load local files if a future use case needs them | Deferred, process variables suffice in Phase 1 |
-| Pandas | Read and transform tabular data | 2 |
-| Pydantic | Validate structured inputs and settings | 2 |
-| NumPy | Support numerical calculations | 3 |
-| SciPy | Support statistical analysis | 3 |
-| Plotly | Render interactive charts | 4 |
+| Pydantic | Validate structured inputs if justified by later requirements | Deferred |
+| SciPy | Advanced statistical analysis | Deferred until needed |
 | Configurable LLM providers | Supply text generation through a common interface | 5 |
 | Ollama | Evaluate local model inference within hardware limits | 5 |
 | LangChain | Evaluate model and tool integration helpers | 5 |

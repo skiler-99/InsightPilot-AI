@@ -2,32 +2,32 @@
 
 ## Scope and ownership
 
-InsightPilot AI is a learning-oriented, mentor-led portfolio project.
-**Phase 0 — Project Foundation** is complete. **Phase 1 — Environment and
-Dependency Management** is ready to begin, with implementation pending.
-Follow the developer's latest explicit instructions. A roadmap entry alone
-does not authorize implementation. Update the phase record when scope changes.
+InsightPilot AI is a learning-oriented portfolio project. The developer
+approves milestones and Codex may implement the engineering tasks within each
+approved milestone. Follow the developer's latest explicit instructions.
+The [progress record](docs/PROGRESS.md) tracks phase status. A roadmap entry
+alone does not authorize implementation.
 
 - Inspect the workspace, applicable instructions and Git status before edits.
   Preserve user-created files and unrelated changes.
 - Preserve `.github/modernize/.runtime/` and its contents. Never run or modify
   its scripts. Keep the rest of `.github/` available for future workflows.
-- Wait for the developer's Phase 1 instructions before creating an environment
-  or installing dependencies. Leave future features to their agreed phases.
+- Preserve the developer's environment. Limit dependencies and implementation
+  to the current milestone. Leave future features to their agreed phases.
 - Obtain the developer's authorization before selecting a license, configuring
   remotes, committing or pushing changes.
 
-## Mentor-led workflow
+## Codex-assisted development and technical education
 
 1. Check [progress](docs/PROGRESS.md) and [handoff](docs/PROJECT_HANDOFF.md).
    Identify the developer's requested task and authorized phase.
-2. Leave core business logic and important technical exercises to the
-   developer and mentor. Support scaffolding, configuration, documentation,
-   reviews, test design, debugging and requested refactoring or Git work.
-3. When reviewing code, explain the observed behavior, cause and trade-offs.
-   Give the developer room to apply the concept.
-4. Validate only what can actually be checked. Report changed files, checks,
-   limitations and pending work. Stop at the authorized boundary.
+2. Implement the approved changes, test the behavior and update affected
+   records. Explain significant design choices, limitations and trade-offs.
+3. Ground technical handbooks in the actual code and verified results. The
+   developer uses a separate mentor conversation for code reviews, explanations
+   and practical exercises. Record learning only from the developer's account.
+4. Report changed files, checks, limitations and pending work. Distinguish
+   local results from hosted CI runs and stop at the milestone boundary.
 
 ## Engineering conventions
 

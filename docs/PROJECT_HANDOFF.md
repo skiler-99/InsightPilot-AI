@@ -1,16 +1,17 @@
 # Project handoff
 
-**Last updated** — 2026-12-22
+**Last updated** — 2026-12-30
 
-Phase 0 passed mentor-led review and is complete. Phase 1 — Environment and
-Dependency Management is ready to begin. Implementation is pending.
+Phase 0 passed mentor-led review. Phase 1 — Environment and Dependency
+Management is complete locally. Phase 2 awaits a new approved milestone.
 
 ## Context
 
-InsightPilot AI is a mentor-led professional portfolio project for a BCA
-Artificial Intelligence and Data Analytics student. The developer will
-implement and explain the core logic. The long-term goal is to help analysts
-and stakeholders answer business questions with traceable evidence.
+InsightPilot AI is a BCA Artificial Intelligence and Data Analytics portfolio
+project. Codex implements engineering tasks within developer-approved milestones.
+The developer studies handbooks, code reviews, explanations and practical
+exercises with a separate mentor. The long-term goal is to help analysts and
+stakeholders answer business questions with traceable evidence.
 
 ## Repository snapshot
 
@@ -22,13 +23,23 @@ published repository after the initial commit
 Preserve the ignored local directory `.github/modernize/.runtime/` and never
 run or modify its scripts.
 
-The Phase 0 scaffold includes the README, contributor instructions, design
-documents, logs, Git exclusions and placeholders for assets, data, notebooks,
-Streamlit pages and tests. The only Python file is
-`src/insightpilot/__init__.py` with development version `0.1.0`.
-`pyproject.toml` configures Ruff. `requirements.txt` contains comments only.
-`.env.example` has empty values. There is no application entry point,
-environment setup, active integration, test suite or chosen license.
+Phase 0 closure was recorded in `a5aab23`. The Phase 1 work was verified
+locally. Check Git status and history before assuming it has been published.
+
+- The existing Windows `.venv` has an editable install. Follow the
+  [setup commands](../README.md#local-development-on-windows) for a new checkout.
+- Flit Core reads version `0.1.0` from `src/insightpilot/__init__.py`.
+  Development dependencies are pinned in `requirements-dev.txt`. There are
+  no third-party runtime dependencies.
+- `insightpilot.config.configure_logging()` reads only the optional
+  `INSIGHTPILOT_LOG_LEVEL` process variable. No credentials are needed.
+- Both Windows development environments passed the import check, `pip check`,
+  Ruff lint and formatting checks and nine pytest cases. A separate wheel
+  install imported from `site-packages` without development dependencies.
+  See the [handbook](learning/01_environment_management.md) for details.
+- The GitHub Actions workflow targets `main` pushes and pull requests.
+  A hosted run remains unverified. No application, ingestion logic, database
+  integration or license has been added.
 
 ## Engineering decisions
 
@@ -42,7 +53,8 @@ and [technology candidates](TECH_STACK.md).
 | Area | Reported setup |
 | --- | --- |
 | Platform | Windows, PowerShell, Visual Studio Code |
-| Tools | Python 3.13.14, pip 26.2.1, Git 2.56.1.windows.2 |
+| Reported tools | Python 3.13.14, pip 26.2.1, Git 2.56.1.windows.2 |
+| Verified project environment | Python 3.13.14, pip 26.1.2, Ruff 0.17.8, pytest 9.2.0 |
 | Database tools | MySQL 8.0 and MySQL Workbench 8.0 CE |
 | Hardware | AMD Ryzen 7 7435HS, 24 GB DDR5 RAM, NVIDIA RTX 3050A with 4 GB VRAM |
 
@@ -55,8 +67,7 @@ different checkout may expose different tools.
    [roadmap](DEVELOPMENT_ROADMAP.md). Check current developer instructions.
 2. Confirm the repository root and inspect Git status and existing work.
    Treat this snapshot as historical if the working tree has changed.
-3. Follow the developer's next mentor-led Phase 1 task. Wait for explicit
-   instructions before setting up an environment or installing dependencies.
-4. Let the developer implement core concepts with the mentor. Assist with
-   requested engineering tasks, report actual checks and update the relevant
-   records when work changes.
+3. Review any available CI result separately from local checks. Preserve the
+   existing environment and confirm the active interpreter before installing.
+4. Await the developer's next approved scope. Implement only the authorized
+   tasks, report actual checks and update the records and teaching material.

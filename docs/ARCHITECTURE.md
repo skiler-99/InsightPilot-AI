@@ -7,8 +7,9 @@ module boundaries. A single deployment keeps local development manageable.
 Streamlit pages will collect input and display results. Business rules will live
 in the `insightpilot` package so they can be tested independently of the UI.
 
-Phase 0 creates only `src/insightpilot/__init__.py`. The diagram and module
-names below describe future work. Arrows indicate calls or handoffs.
+Phase 0 established `src/insightpilot/__init__.py`. Phase 1 added packaging
+and `config.py` for the package log level. The diagram and module names below
+describe future work. Arrows indicate calls or handoffs.
 
 ```mermaid
 flowchart TD

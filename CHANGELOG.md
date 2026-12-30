@@ -6,7 +6,9 @@
 
 - Marked Phase 0 complete after mentor-led review and publication of all 25
   foundation files in [`bd777e3`](https://github.com/Skiler-99/InsightPilot-AI/commit/bd777e3b8a24502280aee2fb1af4676ac799c119)
-  on `main`. Phase 1 is ready to begin, with implementation pending.
+  on `main`.
+- Completed Phase 1 with a verified Windows setup and adopted developer-approved
+  Codex implementation milestones with separate mentor-led technical education.
 
 ### Added
 
@@ -17,3 +19,7 @@
 - Blank environment template, Ruff configuration and dependency placeholder.
 - Project vision, architecture, roadmap, technology plan, decision records,
   development logs, handoff and contributor instructions.
+- Editable and regular packaging for `insightpilot` 0.1.0, pinned development
+  requirements, Ruff checks and pytest coverage for installation and logging.
+- Opt-in log level configuration for the package, a GitHub Actions workflow
+  and a [Phase 1 technical handbook](docs/learning/01_environment_management.md).

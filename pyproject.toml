@@ -1,4 +1,27 @@
+[build-system]
+requires = ["flit_core==3.12.0"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "insightpilot"
+dynamic = ["version"]
+description = "Business intelligence and decision support tools for InsightPilot AI"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
+
 [tool.ruff]
 line-length = 88
 src = ["src"]
 extend-exclude = [".github/modernize/.runtime"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib --strict-config --strict-markers"

@@ -5,18 +5,34 @@ from decimal import Decimal
 import pandas as pd
 import streamlit as st
 
+from insightpilot.ai.providers import Source
 from insightpilot.analytics import Interpretation, interpret, is_identifier, profile
 from insightpilot.analytics.explore import fields_for, filter_rows, quality_json
 from insightpilot.ingestion import IngestionError, ReaderUnavailableError
 from insightpilot.ingestion._excel import worksheet_names
+from insightpilot.reporting import Selection
 
+from .ask import ask_data
 from .brand import BRAND, WELCOME
 from .charts import explore, missingness
+from .context import clear_answers, session_panel, show_history
 from .data import read_upload, sample_orders, upload_format
+from .investigate import investigation_view
+from .knowledge import knowledge
+from .monitor import automatic_check, reset_monitor
+from .planning import planning
+from .reports import reports
 
 
-def _replace(frame=None, title=None):
+def _replace(frame=None, title=None, origin=Source.UPLOAD):
     state = st.session_state
+    reset_monitor(keep_rule=frame is not None)
+    clear_answers()
+    state.pop("ask_scope", None)
+    state.pop("ask_context", None)
+    state.pop("documents", None)
+    state.pop("evidence", None)
+    state.origin = origin
     state.generation = state.get("generation", 0) + 1
     state.source = frame
     state.title = title
@@ -26,7 +42,7 @@ def _replace(frame=None, title=None):
 
 
 def _sample():
-    _replace(sample_orders(), "Sample orders")
+    _replace(sample_orders(), "Sample orders", Source.SAMPLE)
 
 
 def _upload():
@@ -73,7 +89,6 @@ def _upload():
 
 def _welcome():
     st.html(WELCOME)
-    st.space("small")
     left, right = st.columns(2, gap="medium")
     with left.container(border=True):
         st.subheader("Try sample orders")
@@ -112,6 +127,8 @@ def _preview(frame):
 
 def _change_views(views):
     state = st.session_state
+    clear_answers()
+    state.pop("ask_context", None)
     state.views = views
     state.revision += 1
     state.filter_version += 1
@@ -181,9 +198,15 @@ def _conversions(frame, prefix):
             _change_views({**views, name: view})
 
 
+def _reset_filters():
+    st.session_state.filter_version += 1
+    clear_answers()
+
+
 def _filters(frame, fields, prefix):
     category = numeric = dates = None
     active = []
+    descriptors = []
     st.subheader("Filters")
     if fields.categories:
         name = st.selectbox(
@@ -199,7 +222,10 @@ def _filters(frame, fields, prefix):
         )
         if picked:
             category = series, picked
-            active.append(f"{_display(name)} in " + ", ".join(map(str, picked)))
+            descriptors.append(
+                Selection("category", int(frame.columns.get_loc(name)) + 1, len(picked))
+            )
+            active.append(f"{_display(name)} in " + ", ".join(sorted(map(str, picked))))
     if fields.numbers:
         name = st.selectbox(
             "Numeric field", list(fields.numbers), key=prefix + "numeric"
@@ -213,6 +239,11 @@ def _filters(frame, fields, prefix):
             "Maximum", value=None, key=prefix + "max" + col, placeholder="Any"
         )
         if lo is not None or hi is not None:
+            descriptors.append(
+                Selection(
+                    "numeric", int(col) + 1, int(lo is not None) + int(hi is not None)
+                )
+            )
             numeric = (
                 fields.numbers[name],
                 Decimal(str(lo)) if lo is not None else None,
@@ -233,6 +264,9 @@ def _filters(frame, fields, prefix):
             key=prefix + "range" + str(frame.columns.get_loc(name)),
         )
         if len(bounds) == 2:
+            descriptors.append(
+                Selection("date", int(frame.columns.get_loc(name)) + 1, 2)
+            )
             dates = series, *bounds
             active.append(f"{_display(name)} from {bounds[0]} to {bounds[1]}")
         elif bounds:
@@ -241,12 +275,14 @@ def _filters(frame, fields, prefix):
         st.caption(
             "No filterable columns. Interpret eligible text or choose another dataset."
         )
-    if st.button("Reset filters", width="stretch", key=prefix + "reset"):
-        st.session_state.filter_version += 1
-        st.rerun()
-    return filter_rows(
-        frame.index, category=category, numeric=numeric, dates=dates
-    ), active
+    st.button(
+        "Reset filters", width="stretch", key=prefix + "reset", on_click=_reset_filters
+    )
+    return (
+        filter_rows(frame.index, category=category, numeric=numeric, dates=dates),
+        active,
+        tuple(descriptors),
+    )
 
 
 def _kpis(report):
@@ -333,25 +369,47 @@ def main():
         st.button("Clear dataset", on_click=_replace, width="stretch")
         st.divider()
         fields = fields_for(frame, state.views)
-        mask, active = _filters(frame, fields, prefix + str(state.filter_version))
+        mask, active, descriptors = _filters(
+            frame, fields, prefix + str(state.filter_version)
+        )
     current = frame.loc[mask]
     views = {
         name: Interpretation(v.kind, v.values[mask], v.failed[mask])
         for name, v in state.views.items()
     }
     report = profile(current, views)
-    view = st.radio(
+    view = st.container(key="navigation").radio(
         "View",
-        ["Overview", "Data Quality", "Explore"],
+        [
+            "Overview",
+            "Data Quality",
+            "Explore",
+            "Ask Data",
+            "Knowledge",
+            "Investigate",
+            "Planning",
+            "Reports",
+        ],
         horizontal=True,
         label_visibility="collapsed",
         key=prefix + "page",
     )
+    scope = (
+        prefix,
+        state.filter_version,
+        tuple(active),
+        mask.to_numpy(dtype=bool).tobytes(),
+    )
+    if state.get("ask_scope") != scope:
+        clear_answers()
+        state.ask_scope = scope
+    session_panel(view, prefix, len(current))
     if active:
         st.text("Active filters · " + "   |   ".join(active))
     else:
         st.caption("All rows · No filters applied")
-    _kpis(report)
+    with st.container(key="summary"):
+        _kpis(report)
     if views:
         st.text(
             "Session interpretations · "
@@ -375,8 +433,24 @@ def main():
             _preview(current)
     elif view == "Data Quality":
         _quality(report)
+    elif view == "Ask Data":
+        ask_data(frame, current, fields, report, active, prefix)
+    elif view == "Knowledge":
+        knowledge(prefix)
+    elif view == "Investigate":
+        investigation_view(frame, current, fields, active)
+    elif view == "Planning":
+        planning(frame, current, fields, prefix)
+    elif view == "Reports":
+        reports(frame, current, fields, views, descriptors)
     elif report.rows:
         explore(fields, mask, prefix)
+    if view in ("Ask Data", "Knowledge", "Investigate"):
+        show_history()
+    if view != "Planning" or state.get(prefix + "tool") != "Alerts":
+        automatic_check(frame, current, fields)
+    if view == "Reports":
+        return
     st.divider()
     st.download_button(
         "Download quality summary (JSON)",

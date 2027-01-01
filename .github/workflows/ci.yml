@@ -32,3 +32,5 @@ jobs:
         run: python -m ruff format --check .
       - name: Run tests
         run: python -m pytest
+      - name: Evaluate synthetic offline requirements
+        run: python -m insightpilot.evaluation

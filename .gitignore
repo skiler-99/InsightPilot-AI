@@ -76,6 +76,11 @@ database.local.*
 /reports/
 /outputs/
 /artifacts/
+InsightPilot_Phase*.zip
+InsightPilot_Sample_Report_*.pdf
+InsightPilot_Sample_Report_*.json
+InsightPilot_Report.pdf
+InsightPilot_Report.json
 logs/
 *.log
 *.log.*

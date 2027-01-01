@@ -1,0 +1,1 @@
+"""Session-independent hypothetical calculations."""

@@ -7,3 +7,6 @@ streamlit==1.59.1
 # Keep Streamlit's media response middleware compatible with Starlette.
 starlette==1.7.0
 plotly==7.3.0
+duckdb==2.0.1
+numpy==2.6.0
+reportlab==4.5.1

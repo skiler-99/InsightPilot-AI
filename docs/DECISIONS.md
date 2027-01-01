@@ -172,3 +172,120 @@ icon request returned HTTP 500 because response headers were skipped.
 **Consequences** — No shared data cache or durable workspace. Recompute on
 interaction within the existing limits. Include the UI dependencies in the
 regular install. Recheck the HTTP response test and browser before upgrades.
+
+## ADR 012 — Restrict providers to classification
+
+**2026-12-30 · Accepted.** Questions may contain personal text. Default to
+offline recognition. Only an enum-derived question may reach a model via
+fixed HTTP endpoints, with a 15-second socket timeout and a 64 KiB response
+limit. Ollama requires local-only operator confirmation and installed weights.
+Gemini requires sample provenance, an explicit model, opt-in and confirmation
+of the exact body each time. Reject disagreement and unexpected fields.
+This limits phrasing and avoids SDK telemetry, tools and automatic fallback.
+
+## ADR 013 — Bind metric roles before calculating
+
+**2026-12-30 · Accepted.** Rows may repeat and field names can conflict.
+Resolve aliases or explicit session mappings to compatible column positions.
+Separate counts, distinct IDs, finite sums and means. Preserve duplicates
+unless displaying a separate comparison. Treat scope changes as invalidation.
+Unsupported metrics require clarification. Currency remains unspecified.
+
+## ADR 014 — Use local SQL for the filtered snapshot
+
+**2026-12-30 · Accepted.** The dashboard needs inspectable aggregates without
+server setup. Add DuckDB for Arrow projection, decimal sums and grouping sets.
+Revalidate each plan before compiling a fixed SELECT. Bind the limit. Never
+execute model or user SQL. Use one in-memory connection and one thread per
+answer, a 128 MB engine budget, no disk spill, automatic extensions, external
+access or Python replacement scans. Refuse excess precision or groups.
+Native process memory can exceed the engine budget. MySQL remains a separate
+deployment option with a trusted factory and a single preapproved view.
+
+## ADR 015 — Verify isolation before registering data
+
+**2026-12-31 · Accepted.** DuckDB 2.0.1 can process external access settings
+before the temporary directory on Linux. Configure an empty path and zero
+spill first, disable external access and lock configuration. Read back all
+four settings before registering Arrow data. Close on failure and propagate
+the error. Recheck these settings on engine upgrades.
+
+## ADR 016 — Separate note evidence from calculations
+
+**2026-12-31 · Accepted.** Policy text can conflict or contain instructions.
+Use a bounded, immutable, per-session index, deterministic BM25 ranking and
+plain-text line citations. Keep search offline even with a provider selected.
+Typed routes limit permissions. Retain six recent plan or citation references
+and clear context on evidence or scope changes. This avoids durable storage
+and model calls at the cost of conservative abstention and limited recall.
+
+## ADR 017 — Investigate revenue with a fixed comparison
+
+**2026-12-31 · Accepted.** Unequal observation windows and missing groups can
+mislead. Compare inclusive intervals under the same mapping, row mask and
+repeat policy. Reuse validated SELECTs and reconcile each dimension against
+the exact signed difference. Show residuals and unavailable measures.
+Limit work to six queries with a 10-second deadline. Checkpoints between
+Python stages and SQL interruption cannot guarantee a hard process timeout.
+
+## ADR 018 — Preserve short policy qualifiers
+
+**2026-12-31 · Accepted.** Dropping short tokens allowed a Tier 1 policy to
+answer a Tier 2 question. Bind numeric and single-character qualifiers to
+six explicit labels and retain standalone digits. This fixes the reviewed
+cases while leaving lexical limitations for other identifiers and phrasing.
+
+## ADR 019 — Compare two methods on ordered daily history
+
+**2026-12-31 · Accepted.** Six weeks offer little evidence. Reconcile daily
+totals against the scoped catalog, retain repeats and require a 42–365 day
+continuous suffix. Use NumPy 2.6.0 directly for six standardized features
+and a small ridge solve. Refit at each origin. Select by pooled validation
+MAE, breaking ties toward weekly repetition. Freeze before scoring the
+final week. This avoids a heavier modeling stack and future leakage.
+Floating-point errors and a single holdout limit interpretation.
+
+## ADR 020 — Isolate scenarios and session checks
+
+**2026-12-31 · Accepted.** Hypothetical revenue must never become observed
+data. Apply two bounded Decimal multipliers to the verified historical sum.
+Compare observed daily windows independently using the investigation change
+formula and exact fractions. Require a valid total each day and a positive
+denominator. Keep at most 32 session records keyed by revision, scope,
+mapping, rule and windows. Refuse overflow to preserve acknowledgements.
+Opt-in checks depend on Streamlit reruns and end with the session.
+
+## ADR 021 — Compare effective alert scopes
+
+**2026-12-31 · Accepted.** Reordering equivalent category selections changed
+the alert identity. Sort selected labels before forming the scope alongside
+the row mask. Preserve acknowledgement for the same check. Continue using
+exact fractions for thresholds and explain a rounded apparent tie in the UI.
+
+## ADR 022 — Review one immutable export
+
+**2026-12-31 · Accepted.** Two independent renderers could drift or leak
+source text. Recalculate selected analyses, encode only approved aggregate
+fields and reuse the frozen JSON bytes for preview, download and ReportLab
+rendering. Use pypdf in tests only. Labels and filter values are withheld,
+including Unicode input. Reproduction depends on the original private scope.
+Small-group inference remains possible even after masking.
+
+## ADR 023 — Separate synthetic checks and local deployment
+
+**2026-12-31 · Accepted.** Verification needs repeatable cases without a
+service or credentials. Run synthetic-v1 in its own process with Python
+socket guards, mocked adapters, independent numerical references and safe
+diagnostics. CI runs it alongside pytest. Launch Streamlit on IPv4 loopback
+with the selected interpreter and project settings. This target assumes a
+trusted single-user host. No hosting or production hardening is implied.
+
+## ADR 024 — Carry explicit report provenance
+
+**2026-12-31 · Accepted.** A downloaded review can lose its dashboard
+context. Carry the existing source enum into the masked snapshot as
+`source_kind`. Label every built-in sample page and use the same renderer
+for the local sample command. Never classify an upload by name or values.
+An absent field in an older snapshot makes no claim about its source.
+This additive change keeps schema 1 readable. It records the load path
+without authenticating the supplied data or the contents of an edited JSON.

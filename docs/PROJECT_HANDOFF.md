@@ -1,8 +1,11 @@
 # Project handoff
 
-**Last updated** — 2026-12-30
+**Last updated** — 2027-01-01
 
-Phases 0–4 are complete locally. Phase 5 awaits a new approved milestone.
+Phase 17 passed Windows checks and an [independent Linux review](PROGRESS.md#independent-linux-review)
+on Python 3.13.5. Start with the [three-minute demo](DEMO.md) and
+[revenue case](CASE_STUDY.md). Verify hosted CI separately for each commit.
+Live adapters and real-world validation remain pending.
 
 ## Context
 
@@ -23,7 +26,7 @@ Preserve the ignored local directory `.github/modernize/.runtime/` and never
 run or modify its scripts.
 
 Phase 0 closure was recorded in `a5aab23` and Phase 1 in `0b3ba4b`.
-Check Git status and history before assuming Phases 2–4 have been published.
+Phases 2–4 were committed in `04589fc`. Check Git status before continuing.
 
 - The existing Windows `.venv` has an editable install. Follow the
   [setup commands](../README.md#local-development-on-windows) for a new checkout.
@@ -50,15 +53,63 @@ Check Git status and history before assuming Phases 2–4 have been published.
   [local launch instructions](../README.md#launch-the-dashboard).
   The existing CI commands passed locally with 103 tests. The regular wheel
   smoke test and browser checks are recorded in [progress](PROGRESS.md).
-  The workflow targets `main` pushes and pull requests. Hosted results
-  for this work remain unverified.
-- No automatic cleaning, database or AI integration is implemented.
-  Provider research remains exploratory. No license has been chosen.
+  The workflow targets `main` pushes and pull requests.
+- For Phases 5–7 reinstall the editable package with the documented development
+  requirements. Restart Streamlit to pick up the provider and DuckDB modules.
+  Follow the [Ask Data demo](../README.md#ask-data). The dashboard never
+  connects to MySQL. Use mocked adapters unless live access is authorized.
+  No automatic cleaning is implemented. No license has been chosen.
+- Restart Streamlit after code changes.
+  Follow the [offline demo](../README.md#knowledge-and-session-context) and
+  [comparison](../README.md#investigate). No new dependencies for Phases 8–10.
+  Keep note search offline, model approval single-use and investigation
+  budgets enforced. Recheck DuckDB lockdown before upgrading the engine.
+- Preserve the retrieval qualifier regression tests. Refresh
+  editable metadata using the README setup commands for the direct NumPy
+  pin. Restart Streamlit and follow the [Planning demo](../README.md#planning).
+  Use `analytics.daily` for observed series. Keep scenario output out of
+  forecasts and alerts. Checks and acknowledgements exist only in the active
+  session. See [progress](PROGRESS.md) for verification and limits.
+- Refresh the editable install for ReportLab and install development
+  requirements for the PDF tests. Run the [offline evaluation](../README.md#offline-evaluation)
+  in its own process. Use [launch.py](../launch.py) for the local dashboard.
+  Check the approved PDF and JSON against the current scope. The independent
+  review ZIP and synthetic sample outputs belong outside the checkout.
+
+## Release review
+
+Use the [quick start](../README.md#quick-start) in a fresh checkout or
+an extracted copy of `InsightPilot_Phase_17.zip`. The separately supplied
+`InsightPilot_Sample_Report_17.pdf` and `.json` form one synthetic snapshot.
+Keep them together. A new run has its own UTC timestamp. The optional
+sections use the settings in the [timed demo](DEMO.md).
+
+The publication plan for Phases 5–17 starts from `04589fc` on `main`.
+The two groups below keep shared dashboard, packaging and test changes
+together. Use `git status --short -uall` alongside `git diff` to spot new files.
+
+1. **feat: integrate offline analysis, planning and reviewed reports** —
+   Python changes under `src/insightpilot/` and `tests/`, including
+   `src/insightpilot/reporting/sample.py`, `tests/test_portfolio.py` and both smoke scripts,
+   plus `launch.py`, `pyproject.toml`, both requirements files, `.env.example`,
+   `.gitignore` and `.github/workflows/ci.yml`. Run dependency checks, both
+   Ruff checks, pytest, offline evaluation and the regular-install smoke test.
+2. **docs: present the synthetic case and reproduction steps** —
+   `README.md`, `CHANGELOG.md`, `assets/images/sample-forecast.jpg` and the
+   changed Markdown files under `docs/` (ARCHITECTURE, CASE_STUDY, DECISIONS,
+   DEMO, DEVELOPMENT_ROADMAP, PROGRESS, PROJECT_HANDOFF and TECH_STACK).
+   Verify relative links, the demo, and the [sample pair](../README.md#regenerate-the-sample-review).
+
+Keep generated files and the review archive out of Git. For a push to `main`,
+match the published SHA to the [Python checks run](https://github.com/Skiler-99/InsightPilot-AI/actions/workflows/ci.yml)
+on Ubuntu with Python 3.13. Check the evaluation step and record the run URL
+and conclusion in the publication report. A tag or GitHub Release needs
+separate approval.
 
 ## Engineering decisions
 
 Use a Python modular monolith with a Streamlit interface. Keep business logic
-independent of the UI and isolate future AI services and read-only MySQL
+independent of the UI and isolate model classification and read-only MySQL
 access. See [accepted decisions](DECISIONS.md), [architecture](ARCHITECTURE.md)
 and [technology candidates](TECH_STACK.md).
 

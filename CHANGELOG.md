@@ -2,7 +2,63 @@
 
 ## Unreleased
 
+### Portfolio and reproducibility
+
+- Independent Linux review on Python 3.13.5 confirmed 232 passing tests,
+  47/47 offline checks, Ruff lint and formatting, a clean regular install,
+  HTTP 200 health, matching calculations and byte-identical PDF regeneration.
+- Added explicit sample, upload and unspecified report origins. Every
+  built-in sample page now carries a visible **SYNTHETIC SAMPLE** label.
+  Older snapshots remain readable and label masking is unchanged.
+- Added `python -m insightpilot.reporting.sample`, PDF reproduction and
+  upload regressions, and independent checks of the repeat sensitivity.
+- Added the [timed demo](docs/DEMO.md), [business case](docs/CASE_STUDY.md),
+  a running dashboard screenshot and diagrams of session and consent boundaries.
+
+### Reports, evaluation and local launch
+
+- Added a reviewed aggregate snapshot, a two- or three-page PDF, a matching
+  JSON companion and optional investigation and planning summaries.
+- Added versioned offline evaluation, a CI check, responsive navigation,
+  retained chart and planning controls and a loopback-only launcher.
+- Corrected alert identity across reordered categories and explained exact
+  threshold decisions when percentage rounding obscures the boundary.
+
+### Local planning
+
+- Added daily revenue reconciliation and a seven-day forecast with two
+  validation windows, a frozen final week and a weekly baseline.
+- Added exact uniform price and volume scenarios and local, deduplicated
+  change alerts with optional checks on scope changes.
+- Promoted the existing NumPy 2.6.0 installation to a direct runtime pin.
+
+### Offline evidence and investigations
+
+- Added local TXT and Markdown retrieval with cited excerpts, conservative
+  abstention, synthetic notes and per-session index controls.
+- Added explicit question routes, bounded plan and citation history and
+  invalidation when evidence or analytical scope changes.
+- Added two-period revenue comparisons with coverage warnings, signed
+  contributions, separate reconciliations and a bounded execution trace.
+
+### Ask Data
+
+- Added an offline question vocabulary, optional local Ollama classification
+  and explicitly confirmed Gemini requests restricted to the built-in sample.
+- Added session mappings, validated metrics and follow-ups. Local DuckDB
+  answers expose filters, exclusions, exact values and SQL.
+- Added a separate fixed-view MySQL reader with mocked verification. Live
+  provider and MySQL checks remain pending.
+
 ### Fixed
+
+- Keep short policy qualifiers such as Tier 2 and Plan A attached to their
+  labels during retrieval. An unrelated number cannot satisfy the qualifier.
+
+- Apply and verify DuckDB isolation settings in a portable order before any
+  data registration. Close the connection on failed lockdown.
+- Label both duplicate policies and the difference in totals and groups.
+  Reject unsupported inline filters and clear stale follow-ups and consent.
 
 - Rejected horizontal and vertical row-one merges on the selected Excel
   sheet while allowing unaffected worksheets in the same file.

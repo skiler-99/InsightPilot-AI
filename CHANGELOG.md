@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+### Flexible local query intelligence
+
+- Fixed incomplete group comparisons so filtering out a requested group
+  produces a warning before any pairwise difference. Rankings retain their limit.
+- Made the flexible benchmark exit with status 1 for incorrect accepted
+  answers and failed requests. Refusals and blocked proposals remain separate.
+- Replaced the six-question gate with screened sample wording and typed
+  proposals. Kept both approvals, disabled cloud transport and retained
+  the original examples for regression checks.
+- Added bound comparisons, inclusive dates and ranges, selected groups,
+  contextual shares, comparison and monthly charts, and separate timings.
+- Fixed the sidebar date range's repeated initialization during navigation.
+- Added 77 synthetic benchmark questions, separate batch approvals, pandas
+  references, offline regressions and regular installation checks.
+
+### Ask Data upgrade
+
+- Added regional and category rankings, per-row extremes, units averages,
+  channel mapping, two-field breakdowns and named conditions. English and
+  basic Hinglish follow-ups use the last successful plan.
+- Accept filters before the ranking metric, region-first breakdowns and full
+  English month names with a year. A month alone prompts for the year.
+- Added ranked tables, horizontal bars, editable questions, reset, execution
+  timings, provider call counts and separate dashboard and question evidence.
+- Added opt-in Qwen proposals for six reviewed built-in sample questions.
+  Sending and calculating require separate approvals. Gemini restrictions
+  and dependency declarations are unchanged.
+- Extended the isolated installation smoke test and added synthetic rules,
+  adapter and session regressions plus a separate opt-in benchmark.
+
 ### Portfolio and reproducibility
 
 - Independent Linux review on Python 3.13.5 confirmed 232 passing tests,

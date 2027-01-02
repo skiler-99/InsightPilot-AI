@@ -289,3 +289,40 @@ for the local sample command. Never classify an upload by name or values.
 An absent field in an older snapshot makes no claim about its source.
 This additive change keeps schema 1 readable. It records the load path
 without authenticating the supplied data or the contents of an edited JSON.
+
+## ADR 025 — Bounded question interpretation
+
+**2027-01-01 · Accepted.** Canonical verification alone could never interpret
+a rules miss. Keep routine questions offline and extend the same typed plan
+with two groupings, two named equalities and an optional top or bottom 1–20.
+Revalidate before a parameterized SELECT. Rank means by exact ratios locally
+to avoid ordering by rounded floats. Large mean breakdowns require narrowing.
+
+Permit only six fixed sample paraphrases on the confirmed loopback
+`qwen2.5-coder:3b` model. Require approval of the request and separate
+confirmation of the locally validated proposal. Keep Gemini's original
+vocabulary and block uploads from the new route. This limits language
+coverage and preserves predictable disclosure. Schema validation cannot
+establish whether a valid plan matches the user's intention. Display the
+plan, actual engine and evidence. No new dependency is needed.
+
+## ADR 026 — Flexible local question planning
+
+**2027-01-01 · Accepted.** The fixed list in ADR 025 blocked unseen phrasing.
+Retain the examples as regression cases. Keep rules first and permit a new
+question only after a local vocabulary and constraint check on the built-in
+sample. Require separate approvals for the exact request and for calculation.
+Use the installed loopback Qwen model. Disable real cloud transport.
+
+Reuse frozen dataclasses, enums and strict JSON decoding. Bind selected
+members, dates and numeric bounds locally. Let the model propose operations
+and validate those against explicit conditions and the active catalog.
+Only application templates produce SQL. This avoids a new dependency but
+requires explicit schema maintenance. Valid paraphrases may be refused.
+A structurally valid plan still needs human review.
+
+Compute differences and shares from verified results. Resolve a pronoun
+only for a single unambiguous winner or lowest group. Maintain one filtered
+scope and leave source rows intact. Benchmark live requests sequentially
+under a reviewed manifest, then approve calculations separately. The small
+synthetic set measures these workflows only.

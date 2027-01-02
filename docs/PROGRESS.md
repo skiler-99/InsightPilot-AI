@@ -10,7 +10,7 @@
 
 **Phase 4 — Interactive Analytics Dashboard** · Completed locally
 
-**Phases 5–7 — Ask Data** · Offline workflow verified, live integrations pending
+**Phases 5–7 — Ask Data** · Offline workflow verified
 
 **Phases 8–10 — Offline evidence, session context and investigations** · Completed locally
 
@@ -20,7 +20,185 @@
 
 **Phase 17 — Portfolio and Final Documentation** · Independent review completed
 
-**Last updated** — 2027-01-01
+**Last updated** — 2027-01-02
+
+## Flexible query review corrections
+
+**2027-01-02 · Windows, Python 3.13.14, version 0.1.0.** Applied the review
+patch to the working tree. Streamlit AppTest confirmed that requesting
+North, South and West with West filtered out warns about the missing group,
+including after a monthly breakdown. A direct comparison showed South
+16,183 minus North 14,183 equals +2,000. Top 1 and top 2 retained the
+requested limits without a false warning.
+
+- Simulated incorrect accepted answers and request failures each returned
+  exit code 1. A safe refusal and a blocked invalid proposal appeared in
+  separate counters and returned 0 together.
+- `python -m pip check`, `python -m ruff check .` and
+  `python -m ruff format --check .` passed (97 files).
+  `python -m pytest --tb=short` passed 340 tests in 45.06 s, including
+  three new regression cases. No failures or skips.
+- `python -m insightpilot.evaluation` passed 47/47.
+  `python -m insightpilot.evaluation.flexible` matched the offline baseline
+  across 77 cases with 25/55 supported plans correct, 30 refusals,
+  22/22 appropriate clarifications and 25/25 calculations correct.
+  No provider calls. The developer accepted the independent review
+  corrections and authorized publication to `main`.
+
+## Flexible local query intelligence
+
+**2027-01-01 · Windows, Python 3.13.14, version 0.1.0.** This local milestone
+supersedes the six-phrase restriction below. The 18-phase roadmap remains
+intact. The [review corrections](#flexible-query-review-corrections) above
+record the follow-up checks.
+
+- `python -m pip check`, `python -m ruff check .` and
+  `python -m ruff format --check .` passed (97 formatted files).
+  `python -m pytest --tb=short` passed 337 tests in 43.36 s, including
+  the previous 282 and 55 new checks. Zero failures and skips. A focused
+  run caught a missing single-winner bar. Restoring it fixed the regression.
+- `python -m insightpilot.evaluation` passed 47/47. The legacy
+  `python -m insightpilot.evaluation.ask_benchmark` gave 16 correct plans,
+  two appropriate clarifications, zero incorrect or failed cases and no
+  calls. Mean parsing was 0.314 ms and mean processing 38.082 ms.
+- A temporary environment installed the regular package with
+  `pip install --no-index --find-links <cached-wheels> .`. Dependency
+  checks and `python -I <checkout>/tests/smoke_install.py` passed from outside
+  the checkout, including prior formats, reporting, comparison and share
+  checks. The four calendar and ranking review targets also passed.
+- AppTest covered consent cancellation, stale state, isolated sessions and
+  modified synthetic values. Jan 1–11 retained 13,469 across navigation.
+  Reset returned an empty range. Initializing the range only on first render
+  resolved the prior default/session warning in this run.
+- Browser on `127.0.0.1:8521`, health HTTP 200. The five-question sequence
+  gave 61,201, South at 16,183, 26.44%, then +2,000 over North. The monthly
+  chart retained both regions and the SQL showed two bound list members.
+  A separate Hinglish comparison showed zero calls at preview, one model
+  call without SQL at proposal and one SELECT after confirmation. Model
+  time was 1,861.8 ms and processing took 1,950.5 ms. Clearing removed state.
+
+### Synthetic v2 benchmark
+
+[Cases and expected plans](../src/insightpilot/evaluation/questions.py) and
+[approval commands](../README.md#synthetic-question-benchmark) reproduce
+the 77-case evaluation. The model never receives the reference plan or
+answer. The 12 held-out wordings were excluded from prompt examples.
+They were evaluated across development runs, so these are regression results
+rather than an independent estimate of general model performance.
+
+| Final run | Correct plans / 55 | Expected clarifications / 22 | Refusals | Invalid proposals | Incorrect accepted | Request failures | Numerical checks | Model calls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Offline rules | 25 | 22 | 30 | 0 | 0 | 0 | 25/25 | 0 |
+| Rules plus local Qwen | 52 | 22 | 1 | 2 | 0 | 0 | 52/52 | 29 |
+
+The hybrid run used 25 rules answers and 27 correct proposals from 29
+requests. All six original examples passed. All 21 unsupported cases and
+one ambiguous question stopped. “Best” without a metric needs clarification.
+Held-out results were 1/12 offline and 9/12 hybrid. Case 68 used wording
+outside the vocabulary. Cases 74 and 76 failed proposal validation. These
+three requests produced no answer. Numerical checks used independent pandas
+calculations for every confirmed result. One successful interpretation
+does not establish support for every equivalent phrasing.
+
+| Final hybrid wall time (ms) | N | Median | P95 |
+| --- | ---: | ---: | ---: |
+| Rules parsing | 77 | 0.077 | 0.114 |
+| Warm loopback chat | 29 | 1,675.913 | 1,826.598 |
+| Ollama prompt and token evaluation | 29 | 1,648.524 | 1,803.357 |
+| DuckDB SELECT and fetch | 52 | 2.212 | 3.278 |
+| Complete SQL path with projection, connection and validation | 52 | 35.147 | 40.963 |
+| Rules through calculation | 25 | 32.301 | 40.572 |
+| Model route through confirmed calculation | 27 | 1,746.098 | 1,893.043 |
+| All cases including early stops | 77 | 33.290 | 1,827.069 |
+
+P95 uses nearest rank. Timings exclude human review, reference scoring,
+rendering and process startup. The standalone offline run took 33.415 ms
+median and 39.980 ms P95 for its 25 successful calculations. The final
+model was already resident. A separate first development request with no
+resident model measured 5,938.833 ms, including 3,962.563 ms reported load.
+
+Three earlier batches yielded 12, 25 and 27 accepted correct proposals
+out of 30 each. The remaining proposals failed validation. Restricting
+unused fields, numeric limits and grouping options improved acceptance.
+A general ranking verb change then routed one additional case to rules.
+There were 119 sequential benchmark chat requests plus one browser request.
+The final reviewed request manifest SHA-256 was
+`f9c2238bb03c6bcbfb06de7e4a451b8ae87c8a2796a7b0c3204530966096023b`.
+All model runs used only the installed local `qwen2.5-coder:3b`. No live
+cloud integration, personal database or real-world data was tested.
+
+## Ask Data upgrade
+
+The original post-Phase 17 upgrade added bounded rankings, two dimensions,
+named equality filters, basic Hinglish and follow-ups. Local Qwen initially
+supported six approved sample questions. The
+[workflow](../README.md#optional-model-access) requires separate approval
+to send and calculate. Independent Linux review of the original upgrade
+passed 279 tests and 47/47 synthetic checks.
+The [successful Ubuntu run](https://github.com/Skiler-99/InsightPilot-AI/actions/runs/53088459823)
+covers the earlier published commit `2ad3cd2`.
+
+### Offline phrasing corrections
+
+On 2027-01-01 the review patch added three regressions for filtered rankings,
+region-first breakdowns and named months with a year. A bare month explicitly
+asks for a four-digit year. On Windows with Python 3.13.14, pip and both Ruff
+checks passed, pytest passed 282 tests in 44.83 s and synthetic-v1 passed
+47/47 checks. Streamlit AppTest verified five answers using bound filters
+and seven clarifications without SQL. The offline benchmark produced 16
+correct plans, two expected clarifications, zero errors and zero model calls.
+A regular installation from cached wheels with `--no-index` passed
+`tests/smoke_install.py` and all four review targets outside the checkout.
+The live Qwen measurements below predate these corrections.
+
+### Original upgrade verification
+
+Windows, Python 3.13.14, existing development environment, 2027-01-01.
+
+- `python -m pip check`, `python -m ruff check .` and
+  `python -m ruff format --check .` passed (91 formatted files).
+- `python -m pytest --tb=short` passed 279 tests in 48.88 s, including
+  the previous 232 and 47 new tests. No failures or skips. Streamlit AppTest
+  covered the six-turn conversation, rejected questions, session isolation,
+  mocked consent, upload restrictions and stale results.
+- `python -m insightpilot.evaluation` passed the original 47/47 offline checks.
+  In a temporary venv, `python -m pip install .`, `python -m pip check` and
+  `python -I <checkout>/tests/smoke_install.py` passed with the last two
+  commands outside the checkout. The regular install used site-packages.
+- In the browser, the top category was Office at 21,645. A Hinglish North
+  question gave 14,183 across 42 rows. **By month** retained North. The
+  SQL used a bound condition. Switching engines cleared the old answer.
+  Loopback health returned HTTP 200. Streamlit logged a non-blocking
+  default/session value warning for the sidebar date range during navigation.
+
+### Synthetic benchmark
+
+Run `python -m insightpilot.evaluation.ask_benchmark` for the first row.
+With the [local setup](../README.md#optional-model-access) and permission,
+append `--approve-local-sample-prompts` for the second. Times are means
+in milliseconds, including clarifications. The two runs end at different steps.
+
+| Run | Correct plans | Incorrect | Clarifications | Failed | Model calls | Rules | Model | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rules through SQL or clarification | 16/18 | 0 | 2 expected | 0 | 0 | 0.190 | 0 | 33.607 |
+| Qwen through validated proposal | 6/6 | 0 | 0 | 0 | 6 | 0.463 | 981.135 | 1,009.968 |
+
+The rules cases include ambiguous order count and an unnamed North condition.
+The live cases all missed the grammar. Only the approved loopback
+`qwen2.5-coder:3b` model ran. Each of three earlier six-prompt development
+runs produced five correct plans. The first added an unwanted grouping.
+The next two each rejected one invalid response. Narrowing region choices
+and refining the prompt preceded the final run. No benchmark proposal ran SQL.
+
+One additional live browser question, “Which territory brought in the most
+sales?”, showed zero calls before sending and one call with no SQL before
+confirmation. After confirmation DuckDB returned South at 16,183. Reset
+cleared the result. The model took 7,397.9 ms and processing through calculation
+took 7,528.7 ms, excluding human waiting and rendering. There were 25 live
+chat requests across development, final benchmark and browser combined.
+Model time measures the chat request, excluding the installed-model check.
+These curated, prompt-tuned examples give no estimate of general accuracy
+or guaranteed latency.
 
 ## Phase 0 milestones
 
@@ -225,11 +403,9 @@ on Ubuntu before relying on its conclusion.
 
 ## Known issues and limitations
 
-Provider HTTP responses and the fixed MySQL view were simulated in tests.
-No compatible Ollama host was confirmed. The demonstration used offline rules
-and the application's in-memory DuckDB engine. No live provider or external
-database was contacted. Live Ollama, Gemini, MySQL and real-world validation
-remain pending. See the
+Automated adapter tests use mocked transports and a simulated MySQL view.
+Only synthetic local Qwen questions have separate live verification.
+Live Gemini, MySQL and real-world validation remain pending. See the
 [product limits](../README.md#interpretation-and-limits) for memory,
 precision and identifier caveats. Preserve the ignored modernization runtime.
 Reports require private filter choices to reproduce. Aggregates can reveal
@@ -239,5 +415,5 @@ assumes a trusted single-user computer.
 
 ## Next step
 
-See the [publication and CI checklist](PROJECT_HANDOFF.md#release-review).
-Version tags and GitHub Releases require separate authorization.
+Use the [Ask Data handoff](PROJECT_HANDOFF.md#ask-data-review) to reproduce
+the local checks. Verify the Ubuntu push run for the exact commit under review.

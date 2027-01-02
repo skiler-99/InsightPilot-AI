@@ -1,11 +1,37 @@
 # Project handoff
 
-**Last updated** — 2027-01-01
+**Last updated** — 2027-01-02
 
 Phase 17 passed Windows checks and an [independent Linux review](PROGRESS.md#independent-linux-review)
 on Python 3.13.5. Start with the [three-minute demo](DEMO.md) and
 [revenue case](CASE_STUDY.md). Verify hosted CI separately for each commit.
-Live adapters and real-world validation remain pending.
+The original Ask Data upgrade passed independent Linux review. The developer
+accepted the subsequent [review corrections](PROGRESS.md#flexible-query-review-corrections).
+Live Gemini, MySQL and real-world validation remain pending.
+
+## Ask Data review
+
+Use the repository version for the corrected comparisons and benchmark.
+`InsightPilot_Flexible_AI_Query.zip` predates the missing-group warning and
+benchmark exit-status fixes. The corrected tree passed 340 tests and both
+offline evaluations. The earlier live Qwen measurements were not repeated.
+Version `0.1.0`, the sample, the roadmap and dependency pins are unchanged.
+See [setup](../README.md#quick-start), [sample conversation](../README.md#ask-data)
+and [local verification](PROGRESS.md#flexible-local-query-intelligence).
+Run pip check, both Ruff checks, pytest, the offline evaluation and both
+offline benchmarks. Live tests need separate authorization. For an approved
+synthetic batch, review the request manifest first, then the proposed plans
+before confirming SQL. See the [commands](../README.md#synthetic-question-benchmark).
+
+Review `ai/language.py`, `ai/interpretation.py` and `dashboard/ask.py` for
+wording limits, origin, approval and invalidation. Inspect `ai/intent.py`,
+`semantic/catalog.py`, `database/local.py` and `analytics/answers.py` for
+bound conditions, comparisons and explanations. The six prior examples
+are regressions. Recheck held-out cases 68, 74 and 76. Maintain the
+four-digit year clarification, disabled cloud transport and upload isolation.
+Check the [Ubuntu push run](https://github.com/Skiler-99/InsightPilot-AI/actions/workflows/ci.yml)
+for the exact commit. The workflow runs the main offline evaluation.
+Run the flexible benchmark separately without provider flags.
 
 ## Context
 
@@ -84,9 +110,9 @@ an extracted copy of `InsightPilot_Phase_17.zip`. The separately supplied
 Keep them together. A new run has its own UTC timestamp. The optional
 sections use the settings in the [timed demo](DEMO.md).
 
-The publication plan for Phases 5–17 starts from `04589fc` on `main`.
-The two groups below keep shared dashboard, packaging and test changes
-together. Use `git status --short -uall` alongside `git diff` to spot new files.
+The following Phase 5–17 groups were published on `main` as `1f14a09` and
+`2ad3cd2` after `04589fc`. [Hosted checks](https://github.com/Skiler-99/InsightPilot-AI/actions/runs/53088459823)
+passed for `2ad3cd2`. These results predate the Ask Data upgrade.
 
 1. **feat: integrate offline analysis, planning and reviewed reports** —
    Python changes under `src/insightpilot/` and `tests/`, including

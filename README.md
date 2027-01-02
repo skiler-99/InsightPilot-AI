@@ -45,7 +45,8 @@ and [port overrides and troubleshooting](#launch-the-dashboard).
   and compare segments under the same filters.
 - Use a small set of [supported questions](#ask-data) and inspect the calculation.
   [Knowledge](#knowledge-and-session-context) retrieves cited lines by keyword.
-  The default engine has a fixed vocabulary and cannot generate open-ended answers.
+  The default engine runs offline. Optional [local Qwen](#optional-model-access)
+  can propose a plan for new English or Hinglish questions on the sample.
 - [Compare equal windows](#investigate), backtest a seven-day forecast, model
   price and volume assumptions, and check a threshold in the active session.
 - [Approve a masked review](#reports) or [regenerate the sample pair](#regenerate-the-sample-review).
@@ -55,13 +56,14 @@ and [port overrides and troubleshooting](#launch-the-dashboard).
 *Running dashboard, Planning → Forecast. The validation weeks selected ridge.
 The short synthetic history limits what the final week's error can tell us.*
 
-**Verification for 0.1.0** — Windows (Python 3.13.14) and an independent
+**Phase 17 baseline** — Windows (Python 3.13.14) and an independent
 Linux review (Python 3.13.5) each passed 232 tests and 47/47 offline checks.
 The [verification record](docs/PROGRESS.md#independent-linux-review) covers
 installation, report reproduction and the scope of the synthetic checks.
 See [Python checks](https://github.com/Skiler-99/InsightPilot-AI/actions/workflows/ci.yml)
-for hosted CI results by commit. Ollama, Gemini and MySQL have mock coverage.
-Live integrations and real-world validation remain open.
+for hosted CI results by commit. The subsequent [Ask Data update](docs/PROGRESS.md#flexible-local-query-intelligence)
+has separate Windows and local Qwen results. Live Gemini, MySQL and real-world
+validation remain open.
 
 ## Local development on Windows
 
@@ -166,19 +168,77 @@ names or records. Review aggregates for sensitivity before sharing.
 | Total revenue or total sales | Sum of finite revenue values, currency unspecified |
 | Average revenue | Revenue sum divided by the count of valid revenue rows |
 | Total units | Sum of finite units |
+| Maximum revenue or minimum units | Extreme value on a single valid row |
+| Which region generated the highest revenue? | Rank regional sums, with South first at 16,183 on the sample |
+| Show me the top 3 categories by revenue. | Office 21,645, Travel 19,824 and Home 19,732 |
+| Bottom 2 channels by average units | Lowest two means of valid unit values |
+| North region ka total revenue kitna hai? | North only, 14,183 across 42 rows |
+| Revenue by month and category for South region and channel Online | Two grouping fields and two named conditions |
 | Revenue without duplicates | Both totals and their difference, comparing exact source rows |
 
-Append **by month**, **by region** or **by category**, or use one as a
-follow-up. Conditions belong in the sidebar. A missing grouping field excludes
-that row from grouped results. Month uses the mapped date's calendar month.
-Empty measures show unavailable. Zero remains valid. Means retain exact ratios.
-The query refuses more than 120 groups or sums outside its conservative
-38-digit decimal budget. Changing data, interpretation, scope, mapping or
-engine invalidates the answer. Use **Field mapping** for ambiguous names.
-Confirm numeric and date text before mapping. Profit, causes, custom SQL,
-arbitrary filters in prompts and open-ended chat are outside this vocabulary.
-After a rejected question, name the metric again. **Revenue without duplicates**
-shows 60,390 excluding exact repeats, 61,201 including them and a difference
+Try this sequence in **Offline rules** with the sidebar filters reset.
+Ask `What is total revenue?` → `Break it down by region` → `Show the highest one`
+→ `Now show the top 3` → `What about North?` → `Break that down by month`.
+The last step keeps North and shows 9,794 for January and 4,389 for February.
+**Reset question** clears the question, answer, pending approvals and metric
+history. A new metric starts fresh. After rejection, edit the retained text
+and name the metric again.
+
+- Questions allow 160 characters. Matching ignores case. Basic Hinglish,
+  sales/turnover and quantity are supported. For filters name the field,
+  e.g. `revenue for North region` or `units for month 2026-01`. An unqualified
+  `Revenue for North` requires clarification. Use the sidebar for ranges.
+- Try `Top 2 categories in North region by revenue` or `North region revenue by month`.
+  For a specific month, use the full English month name and a four-digit year,
+  as in `What is the total revenue in January 2026?`. Ask Data never assumes a year.
+- Choose up to two of region, category, channel and calendar month for a
+  breakdown and up to two named conditions on different fields joined by **and**.
+  Dashboard filters apply first. Question conditions affect only the answer
+  and its follow-ups. Resolve ambiguous fields in **Field mapping** after
+  confirming numeric and date text. A change of data, mapping, interpretation,
+  scope or engine clears stale results.
+- Top and bottom rankings accept 1–20 groups. Equal values use ascending
+  labels. Missing keys are excluded and groups without valid values are
+  omitted from rankings. Zero counts as a value. Empty measures show
+  unavailable. All-group breakdowns and exact mean rankings allow 120 groups.
+  Means use exact ratios and decimal sums have a conservative 38-digit budget.
+- Check the submitted question, engine, model calls and elapsed time.
+  **Calculation & SQL** shows both filter scopes, the plan and exact values.
+  Profit, causes, custom SQL and open-ended chat remain unsupported.
+
+**Compare groups and check contributions**
+
+Ask **What is total revenue?** → **Which region contributed the most?**
+→ **What percentage did it contribute?** → **Compare it with North.**
+→ **Break that down by month.** South contributed 16,183 of 61,201
+(26.44%) and exceeded North by 2,000. The last answer groups both regions
+by calendar month. A tie, missing context or a multi-group reference
+requires clarification. Share calculations need an additive metric and
+a positive denominator. The denominator covers eligible groups before
+the ranking limit. Open **Calculation & SQL** for exact results.
+
+If you compare North, South and West with West filtered out, Ask Data warns
+that a requested group is missing. Ask for North and South alone to see
+their difference. Top-N rankings can intentionally omit groups.
+
+| More offline examples | Scope |
+| --- | --- |
+| `Revenue for region in North, South` | Combined revenue for two members |
+| `Compare revenue by category in Office, Travel` | Separate totals for the selected categories |
+| `Revenue where units > 3` | Source rows with strictly more than 3 units |
+| `Revenue where units between 2 and 5 and North region` | Both endpoints included, intersected with North |
+| `Row count where revenue less than 150` | Rows matching a strict upper bound |
+| `Revenue where date between 2026-01-01 and 2026-01-11` | Inclusive ISO dates |
+| `Revenue in 2026` | Observations within the named calendar year |
+
+Lists accept 2–5 distinct names. Use `above`, `below`, `equals` or
+`between` for row-level revenue or units. Dates accept `before`, `after`,
+`on` and `between`. Use at most nine integer and six fractional digits
+in offline numeric conditions. Ranges exclude missing values. Use the table
+for high-cardinality comparisons. Charts omit gaps and use approximate
+plot positions. These summaries describe observed values and establish no cause.
+
+**Revenue without duplicates** shows 60,390 excluding exact repeats, 61,201 including them and a difference
 of 811 on the full sample. The source remains intact.
 
 ### Knowledge and session context
@@ -355,27 +415,73 @@ block Python socket connections and DNS and install synthetic settings.
 
 ### Optional model access
 
-Only after offline rules succeed can a model check the canonical intent.
-Its proposal must match local validation. All Ask Data numbers come from
-DuckDB. Raw input, history, filters, source names and results stay local.
-There is no provider fallback. Keep secrets out of files and commands.
+The default **Offline rules** engine requires no model. For new sample
+wording, opt in under **Ask Data → Engine & privacy → Ollama**. The app
+tries rules first, even in Ollama mode. The flexible route accepts only the
+built-in synthetic sample and installed `qwen2.5-coder:3b`. Uploads stay
+offline. Cloud transport is disabled. The legacy Gemini preview remains
+for compatibility with mocked adapter checks. No key is required.
 
-- **Ollama** requires a trusted daemon bound to `127.0.0.1:11434`. Configure
-  [cloud features off](https://docs.ollama.com/faq) on that daemon with
-  `OLLAMA_NO_CLOUD=1` and restart it. Only after independently verifying
-  local-only operation, set `$env:INSIGHTPILOT_LOCAL_ONLY = "1"` before
-  launching the app. This is operator confirmation. The app cannot enforce
-  the daemon's outbound network or telemetry policy. Choose an installed GGUF
-  model with its explicit tag. No download is attempted. An optional check is
-  `& $python tests/smoke_ollama.py --local-model "MODEL:TAG"` with the actual
-  installed name substituted.
-- **Gemini** is available only on the built-in sample. Supply
-  `GEMINI_API_KEY` via a secure process environment. Select
-  [Gemini 3.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite),
-  opt in and review the exact JSON body before each send. The key travels
-  in the authentication header only. Charges and provider retention policies
-  may apply. Uploads, including a copy of the sample, cannot use this route.
-  Neither live provider was exercised during local verification.
+1. Use a trusted daemon on `127.0.0.1:11434` with [cloud features off](https://docs.ollama.com/faq).
+   Verify local-only operation independently. Only then set
+   `$env:INSIGHTPILOT_LOCAL_ONLY = "1"` in PowerShell before launching
+   (Linux uses `export INSIGHTPILOT_LOCAL_ONLY=1`). This attests to the host
+   configuration. The app cannot control daemon telemetry or egress.
+2. Try `Which geographical region performed best in terms of revenue?`,
+   `Show January 2026 sales for the North region.` or
+   `North aur South region ka revenue compare karo.`. Use **synthetic wording only**.
+   The local checker accepts a restricted business vocabulary, sample labels,
+   dates and bounded numbers. Unknown words, ambiguous measures, unsupported
+   conditions and unsafe text can require rephrasing. A request for the
+   “best” category needs a metric such as revenue.
+3. Review the **Exact Ollama request body**. It contains normalized question
+   wording, instructions, a closed schema and references to conditions.
+   Keep private details out of prompts. No table rows, actual column names,
+   files, credentials, notes or chat history are supplied. **Send once to local
+   Ollama** authorizes one inference. Check the metric, fields, rank and scope.
+   **Confirm and calculate** authorizes the local query. Cancel any wrong plan.
+   The app computes explanations and charts from verified results.
+4. Submitting a different question, navigating away before approval or
+   changing the data, field mapping, interpretation, filters or provider
+   cancels pending approvals. No automatic provider fallback occurs.
+
+### Synthetic question benchmark
+
+Run `python -m insightpilot.evaluation.ask_benchmark` for the legacy offline
+cases and `python -m insightpilot.evaluation.flexible` for the 77-case rules
+baseline. Use the [reviewed cases](src/insightpilot/evaluation/questions.py)
+and [measurements](docs/PROGRESS.md#flexible-local-query-intelligence) to
+interpret outcomes. Refusal counts include supported wording outside rules.
+The flexible benchmark exits with status 1 for an incorrect accepted plan,
+a failed request, a numerical mismatch or a missed required clarification.
+It counts safe refusals and blocked invalid proposals separately.
+
+For a separately authorized live run, use the confirmed loopback setup above.
+Run each PowerShell step separately. Review every synthetic request and its
+destination before supplying the manifest digest. Keep output in memory.
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+& $python -m insightpilot.evaluation.flexible --manifest
+```
+
+After approving the exact payloads, replace the first placeholder with the
+printed SHA-256. Inference runs sequentially. Only rules answers execute
+immediately. Review the proposed plans and the second digest.
+
+```powershell
+$result = & $python -m insightpilot.evaluation.flexible --approve-local-batch <manifest-sha256>
+($result | ConvertFrom-Json).rows | Where-Object calls | ConvertTo-Json -Depth 12
+($result | ConvertFrom-Json).sha256
+```
+
+After approving those calculations, use the second digest. This last step
+revalidates matching proposals, runs local SQL and compares against pandas.
+It makes no model requests.
+
+```powershell
+$result | & $python -m insightpilot.evaluation.flexible --confirm-calculations <proposal-sha256>
+```
 
 ### Interpretation and limits
 

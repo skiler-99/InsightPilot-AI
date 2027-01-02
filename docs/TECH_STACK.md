@@ -26,7 +26,8 @@ and [environment handbook](learning/01_environment_management.md) for setup.
 | Streamlit | Local dashboard, session state and AppTest | Phase 4 runtime, 1.59.1 |
 | Starlette | Streamlit server compatibility for media responses | Phase 4 transitive pin, 1.7.0 |
 | Plotly | Interactive grouped bars, histograms, trends and missingness | Phase 4 runtime, 7.3.0 |
-| Python `http.client` and JSON | Fixed-endpoint Ollama and Gemini adapters with bounded replies | Phase 5, standard library, mocked |
+| Python `http.client`, JSON, dataclasses and enums | Loopback requests, closed analytical proposals and locally bound conditions | Standard library. [Local Qwen checks](PROGRESS.md#flexible-local-query-intelligence). Gemini transport disabled. |
+| Ollama with `qwen2.5-coder:3b` | Optional sample interpretation after rules miss | Existing host installation only. No auto-download, model SDK or new Python dependency. |
 | Python enums, dataclasses and fractions | Typed metric contracts and exact means | Phases 6–7, standard library |
 | DuckDB | Local scoped aggregation with bound limits | Phase 7 runtime, 2.0.1 |
 | MySQL | Optional read-only reporting view through a caller-supplied Connector/Python factory | Phase 7 adapter mocked, live verification pending |

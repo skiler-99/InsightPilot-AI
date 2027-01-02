@@ -16,8 +16,8 @@ The current path is `app.py` → `dashboard` → validated table → optional
 interpretations → shared row mask → profile, views and JSON. A failed read
 keeps the old session table.
 
-Ask Data recognizes a closed question locally. An optional provider may
-propose an action and grouping from the same vocabulary. The catalog resolves
+Ask Data first tries a bounded grammar. A separate opt-in path lets local
+Qwen interpret new, locally screened synthetic questions. The catalog resolves
 approved fields against the source schema, then projects only the filtered
 rows into Arrow. A fresh DuckDB connection runs one compiled SELECT. Streamlit
 displays the result and evidence. Knowledge only extracts text from the
@@ -45,7 +45,7 @@ flowchart TD
         Load[Validate and retain explicit source] --> Scope[Interpretations, mapping and filters]
         Scope --> Profile[Source quality and charts]
         Scope --> Catalog[Metric catalog]
-        Ask[Ask Data: closed vocabulary] --> Plan[Validate typed plan]
+        Ask[Ask Data rules or reviewed local proposal] --> Plan[Validate typed plan]
         Catalog --> Plan
         Plan --> SQL[Isolated in-memory DuckDB SELECT]
         SQL --> Observed[Observed revenue and counts]
@@ -55,7 +55,7 @@ flowchart TD
         Daily --> Alert[Session checks and acknowledgement]
         Observed --> Scenario[Uniform price and volume assumptions]
         Index[Bounded lexical index] --> Cite[Rank, cite lines or abstain]
-        Plan --> Memory[Bounded plans and citation IDs]
+        SQL --> Memory[Bounded plans and citation IDs]
         Cite --> Memory
         Observed --> Review[Masked snapshot with source kind]
         Profile --> Review
@@ -84,39 +84,66 @@ remains readable without a claim of origin.
 ## Question and consent boundaries
 
 ```mermaid
-flowchart LR
-    Q[Local question] --> Route{Approved route}
+flowchart TD
+    Q[Session question] --> Route{Approved route}
     Route -->|Notes| BM[Local BM25 and original lines]
-    Route -->|Unsupported| Stop[Clarify or abstain]
-    Route -->|Calculation| Rules[Recognized canonical intent]
-    Rules -->|Default| Check[Validate against local catalog]
-    Rules -. Optional .-> Mode{Selected engine}
-    subgraph Consent[Explicit operator or user permission]
-        Mode -->|Ollama| Local[Confirmed local host and model]
-        Mode -->|Gemini| Gate{Built-in sample only}
-        Gate -->|Yes| Preview[Opt in and approve exact body once]
-    end
-    Gate -->|Upload| Stop
-    Local --> Loop[Loopback classifier]
-    Preview --> Cloud[Cloud classifier]
-    Loop --> Match{Matches local intent}
-    Cloud --> Match
-    Match -->|Yes| Check
-    Match -->|No| Stop
-    Check --> Compile[Template SELECT with bound values]
+    Route -->|Calculation| Rules{Rules and validated context}
+    Rules -->|Recognized| Check[Typed plan and active catalog]
+    Rules -->|Share| Prior[Verified untied result and denominator]
+    Rules -->|Unrecognized| Eligible{Sample and chosen Qwen}
+    Eligible -->|No| Stop[Clarify or stop]
+    Eligible -->|Yes| Screen{Business terms and explicit conditions}
+    Screen -->|Rejected| Stop
+    Screen -->|Safe| Preview[Review exact normalized request]
+    Preview -->|Single approval| Model[Installed loopback Qwen]
+    Model --> Parse{Strict JSON and condition checks}
+    Parse -->|Rejected| Stop
+    Parse -->|Valid| Propose[Resolve fields against session catalog]
+    Propose --> Confirm{Review calculation}
+    Confirm -->|Cancel| Stop
+    Confirm -->|Approve| Check
+    Check --> SQL[Locked DuckDB SELECT with bound parameters]
+    SQL --> Evidence[Exact values, deterministic explanation and charts]
+    Prior --> Evidence
 ```
 
-Rules recognize a small question grammar. The optional classifier checks
-an already recognized intent. It cannot supply SQL, invent a metric or write
-a conversational answer. The app keeps raw questions, rows, history, notes
-and calculations local. Changing scope or leaving the view cancels pending
-consent. Local-only operation of the Ollama daemon still requires the host
-operator's verification. No automatic cloud fallback exists.
+`analytics/answers.py` resolves follow-ups from the last successful answer.
+Only an untied, single ranked group supplies a pronoun target. An explicit
+peer comparison carries both groups into a monthly breakdown. Shares reuse
+the verified answer. No history goes to a model. Navigation cancels pending
+approval and scope changes invalidate the previous result.
+
+`ai/language.py` screens ASCII business vocabulary, names from the synthetic
+domain, explicit calendar years and numerical predicates. It binds each
+condition locally and preserves its operator and values. `ai/interpretation.py`
+sends only reviewed wording, instructions and schema to the confirmed
+loopback host. The JSON proposal uses stable IDs for metric, aggregation,
+both dimensions, order, limit, filter references, clarification and chart.
+Its filter references must exactly match the locally extracted conditions.
+The validator rejects unknown keys, invalid types, conflicts and tool calls.
+Field mapping and actual values are resolved locally. The chart suggestion
+is advisory. Result shape, group count and data quality govern rendering.
+
+The six original examples remain regressions. The model has no access to
+SQL or tools. Gemini transport is disabled, with the legacy format retained
+for previews and mocked tests. The operator remains responsible for Ollama
+host isolation. No upload enters the flexible route.
+
+The catalog resolves positions against the full source. The compiler projects
+dashboard-selected rows, applies up to two bound predicates and groups
+on up to two internal keys. One grouping set gives the overall value before
+the ranking limit. SQL orders by aggregate then label, except for means,
+which use exact ratios over at most 120 groups locally. A second check of
+the typed plan precedes each fresh locked connection. The aggregate evidence
+uses the same filter intersection. Lists contain at most five members. Thresholds
+and ranges operate on typed source rows before aggregation. See
+[ADR 026](DECISIONS.md#adr-026--flexible-local-question-planning).
 
 Knowledge ranks terms lexically with BM25 and quotes passages. It has no
 semantic embedding search or generative verification. Notes cannot change
-metric definitions. Provider and MySQL tests use mocked transports or
-fixtures. Live integrations and real-world trials remain unverified. See
+metric definitions. Automated tests use mocked transports or fixtures.
+An opt-in synthetic local Qwen benchmark runs separately. Live Gemini,
+MySQL and real-world trials remain unverified. See
 [Windows and independent Linux results](PROGRESS.md), the separate
 [hosted workflow](../.github/workflows/ci.yml) and [limits](../README.md#interpretation-and-limits).
 
@@ -132,7 +159,7 @@ Introduce each subpackage when its first approved use case requires it.
 | `database` | Phase 7 local template compiler and separate optional fixed-view MySQL reader. |
 | `semantic` | Phase 6 metric definitions, session mapping and validated plans. |
 | `visualization` | Future shared chart specifications if another interface needs them. Current charts live in `dashboard`. |
-| `ai` | Phase 5 offline recognition and isolated optional structured classifiers. |
+| `ai` | Offline grammar, canonical verification and restricted local sample interpretation. |
 | `rag` | Phase 8 immutable index, keyword ranking and plain-text citations. |
 | `workflow.py` | Phase 9 closed permissions and bounded history of validated plans and passage IDs. |
 | `agents` | Deferred. The bounded Phase 10 workflow needs no general tool execution. |

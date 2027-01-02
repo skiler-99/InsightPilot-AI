@@ -19,6 +19,8 @@ from .context import clear_answers, session_panel, show_history
 from .data import read_upload, sample_orders, upload_format
 from .investigate import investigation_view
 from .knowledge import knowledge
+from .local_csv import choose, configured_folder, workspace
+from .local_csv import current as csv_current
 from .monitor import automatic_check, reset_monitor
 from .planning import planning
 from .reports import reports
@@ -28,6 +30,8 @@ def _replace(frame=None, title=None, origin=Source.UPLOAD):
     state = st.session_state
     reset_monitor(keep_rule=frame is not None)
     clear_answers()
+    for key in ("large_profile", "csv_choices", "csv_result", "csv_selection"):
+        state.pop(key, None)
     state.pop("ask_scope", None)
     state.pop("ask_context", None)
     state.pop("documents", None)
@@ -87,7 +91,15 @@ def _upload():
         )
 
 
-def _welcome():
+def _large_picker(folder):
+    st.subheader("Large local CSV")
+    st.caption(
+        "Approved folder only · UTF-8, comma-separated · 128 MiB · 1,250,000 rows · 64 columns · 25 million cells."
+    )
+    choose(folder, _replace)
+
+
+def _welcome(folder):
     st.html(WELCOME)
     left, right = st.columns(2, gap="medium")
     with left.container(border=True):
@@ -103,6 +115,9 @@ def _welcome():
     st.caption(
         "Files are processed locally in this session. Use trusted exports. The dashboard does not clean or overwrite the source."
     )
+    if folder:
+        with st.container(border=True):
+            _large_picker(folder)
 
 
 def _display(value):
@@ -357,24 +372,43 @@ def _summary(report):
 def main():
     state = st.session_state
     st.html(BRAND)
+    folder = configured_folder()
+    large = state.get("large_profile")
+    if large and not csv_current(folder, large):
+        _replace()
+        large = None
+        st.warning(
+            "The local CSV changed or is unavailable. Results cleared. Choose the file again."
+        )
     frame = state.get("source")
-    if frame is None:
-        _welcome()
+    if frame is None and large is None:
+        _welcome(folder)
         return
 
     prefix = f"{state.generation}-{state.revision}-"
     with st.sidebar:
-        st.subheader(state.title)
-        st.caption(f"{len(frame):,} source rows · {len(frame.columns)} columns")
+        if large:
+            st.subheader("Large CSV")
+            st.caption("Full-file counts and calculations · Local only")
+        else:
+            st.subheader(state.title)
+            st.caption(f"{len(frame):,} source rows · {len(frame.columns)} columns")
         with st.expander("Replace dataset"):
             _upload()
             st.button("Load sample data", on_click=_sample, width="stretch")
         st.button("Clear dataset", on_click=_replace, width="stretch")
         st.divider()
-        fields = fields_for(frame, state.views)
-        mask, active, descriptors = _filters(
-            frame, fields, prefix + str(state.filter_version)
-        )
+        if folder:
+            with st.expander("Select local CSV", expanded=large is not None):
+                _large_picker(folder)
+        if not large:
+            fields = fields_for(frame, state.views)
+            mask, active, descriptors = _filters(
+                frame, fields, prefix + str(state.filter_version)
+            )
+    if large:
+        workspace(large, state.generation)
+        return
     current = frame.loc[mask]
     views = {
         name: Interpretation(v.kind, v.values[mask], v.failed[mask])

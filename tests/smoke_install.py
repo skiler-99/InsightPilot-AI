@@ -21,9 +21,11 @@ from insightpilot.analytics.answers import explanation, resolve
 from insightpilot.analytics.daily import daily_revenue
 from insightpilot.analytics.explore import fields_for
 from insightpilot.analytics.investigation import Interval, investigate
+from insightpilot.analytics.local_csv import Operation, calculate
 from insightpilot.dashboard.data import sample_orders
 from insightpilot.dashboard.ui import main as dashboard
 from insightpilot.database.local import execute
+from insightpilot.ingestion.local_csv import Folder, inspect_csv
 from insightpilot.ml.forecast import forecast
 from insightpilot.monitoring.revenue import Rule, Scope, evaluate
 from insightpilot.rag.retrieval import SAMPLE_NOTES, Index
@@ -59,6 +61,15 @@ def main() -> None:
             assert result.data.iloc[0].tolist() == ["00042", "NA"]
             assert profile(result.data).missing_cells == 0
             print(kind, result.shape, "passed")
+        (root / "groups.csv").write_bytes(b"group,price\nA,0.10\nA,0.20\nB,\n")
+        large = inspect_csv(Folder.approve(root).choices()["groups.csv"])
+        assert large.rows == 3 and large.empty == (0, 1)
+        totals = calculate(large, Operation.SUM, group=0, measure=1)
+        assert [(r.label, r.value) for r in totals] == [
+            ("A", Decimal("0.30")),
+            ("B", None),
+        ]
+        print("Approved CSV scan and exact grouped totals passed")
 
     os.environ.pop("GEMINI_API_KEY", None)
     os.environ.pop("INSIGHTPILOT_LOCAL_ONLY", None)

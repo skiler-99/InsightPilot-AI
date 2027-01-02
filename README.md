@@ -43,6 +43,8 @@ and [port overrides and troubleshooting](#launch-the-dashboard).
 
 - Load CSV, XLSX or Parquet. Inspect missing data, confirm text interpretations
   and compare segments under the same filters.
+- [Open a large local CSV](#large-local-csv) to check every row and group a
+  count, sum or average without raising the ordinary upload limits.
 - Use a small set of [supported questions](#ask-data) and inspect the calculation.
   [Knowledge](#knowledge-and-session-context) retrieves cited lines by keyword.
   The default engine runs offline. Optional [local Qwen](#optional-model-access)
@@ -62,8 +64,9 @@ The [verification record](docs/PROGRESS.md#independent-linux-review) covers
 installation, report reproduction and the scope of the synthetic checks.
 See [Python checks](https://github.com/Skiler-99/InsightPilot-AI/actions/workflows/ci.yml)
 for hosted CI results by commit. The subsequent [Ask Data update](docs/PROGRESS.md#flexible-local-query-intelligence)
-has separate Windows and local Qwen results. Live Gemini, MySQL and real-world
-validation remain open.
+has separate Windows and local Qwen results. [Sprint 18](docs/PROGRESS.md#sprint-18)
+checks ten local processed exports for source-level agreement. Live Gemini,
+MySQL and business KPI validation remain open.
 
 ## Local development on Windows
 
@@ -133,6 +136,89 @@ authentication or multi-user access control. Keep the offline default.
   and rerun installation with the same interpreter. Package installation
   needs access to the pinned packages or a populated local cache. On Linux
   use a Python distribution with venv and matching binary wheels available.
+
+### Large local CSV
+
+This optional workspace reads one trusted, comma-separated export directly
+from the computer running Streamlit. Approve a dedicated folder containing
+only files you intend to make available to **every local browser session**
+on this port. There is no login. Without the option the launcher exposes no
+folder picker. Stop the server with Ctrl+C to revoke access.
+
+From the checkout in PowerShell, after the [quick start](#quick-start) setup,
+run the following and enter the absolute folder name when prompted.
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+$folder = Read-Host "Trusted local CSV folder"
+& $python launch.py --local-csv-dir "$folder"
+```
+
+On Linux use `.venv/bin/python launch.py --local-csv-dir "$folder"` with a
+local absolute directory. Open [the local app](http://127.0.0.1:8501).
+
+1. In **Large local CSV**, choose a basename and **Open large CSV**. From an
+   existing table, use **Select local CSV** in the sidebar. Use **Refresh CSV
+   list** after creating or replacing files. A failed load keeps the previous
+   valid selection.
+2. Inspect **Column quality**. Each percentage uses all data rows. Header-only
+   files have no percentage. **Show text preview** reveals only the first
+   10 rows and 12 columns, shortened to 120 characters per value.
+3. Choose **Row count**, **Sum** or **Average**, then **Group by** or leave
+   **All rows** selected. For arithmetic explicitly select a measure. Click
+   **Run calculation**. Every calculation rescans the entire file. Repeat
+   rows count, and an empty group key has its own flag.
+4. Use **Clear dataset** to discard the selection or **Replace dataset** for
+   the ordinary dashboard. Switching sources clears previous filters,
+   answers, approvals and reports. Large CSV mode has no joins, filters,
+   model access, automatic metric mapping, forecasting or reports.
+
+**Limits and interpretation**
+
+- At most 128 MiB, 1,250,000 data rows, 64 columns and 25 million cells.
+  Use UTF-8 with an optional BOM, a header, double-quoted fields and doubled
+  internal quotes. Multiline fields are supported. Limits are 256 characters
+  per header, 16,384 per field and 65,536 per record including line endings.
+  The reader trims and normalizes header names and rejects blank or duplicate
+  names, NULs, invalid quoting, malformed UTF-8 and inconsistent widths.
+- A blank record is an all-empty row. Only zero-length fields are empty.
+  Spaces, leading zeros, timestamps and literal `NA` stay text. Select
+  measures carefully. Arithmetic accepts a sign, 1–24 integer digits and
+  optionally a point and 1–12 fractional digits. No exponent, currency
+  symbol, thousands separator or surrounding whitespace is accepted.
+  Empty and invalid numbers are counted separately. Sums are exact decimals.
+  Averages divide by valid rows and display six decimals. A group with no
+  valid numbers has no sum or average.
+- Results stop above 120 groups or 256 characters per key. No partial totals
+  are shown. Use a smaller folder if it exceeds 2,000 direct entries or
+  250 eligible CSVs. Hidden dot files, links, special files, nested files,
+  URLs and network shares are excluded. Use a trusted local disk. Network
+  mounts that the OS presents as ordinary local paths cannot always be detected.
+- There is no imported database or temporary dataset. Each interaction
+  rechecks the selected file, so slower disks can add latency. A changed
+  source invalidates results on the next interaction. This is not a file
+  watcher. Closing a handle or clearing session state does not guarantee
+  immediate memory erasure or eviction from OS caches.
+
+**Optional local reconciliation**
+
+For the matching ten processed exports, supply the separate project root
+containing `data/processed` and `reports/processed_schema_metadata.csv`.
+The [validation command](tools/validate_local_csv.py) reads files in place
+and prints aggregate diagnostics in the order defined by `TABLES`. It is
+separate from CI. Run the benchmark as a new process.
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+$project = Read-Host "Local E-Commerce project root"
+& $python -I -B tools/validate_local_csv.py --project "$project"
+& $python -I -B tools/validate_local_csv.py --project "$project" --benchmark
+```
+
+The independent reference compares every decoded field with pandas in
+4,096-row chunks, then checks source counts and monetary sums with Python
+Decimal. Peak process memory includes Python and imported libraries.
+See the [verification record](docs/PROGRESS.md#sprint-18) for scope and limits.
 
 ### Sample workflow
 
@@ -485,9 +571,10 @@ $result | & $python -m insightpilot.evaluation.flexible --confirm-calculations <
 
 ### Interpretation and limits
 
-- Use trusted local exports up to 8 MiB, 50,000 rows, 256 columns and 500,000
+- Standard uploads accept trusted exports up to 8 MiB, 50,000 rows, 256 columns and 500,000
   cells. The 32 MiB expansion checks cannot guarantee a process memory ceiling.
-  Split larger exports first. The preview shows up to 25 rows and 12 columns.
+  Split larger exports or use [large local CSV](#large-local-csv) for one CSV.
+  The standard preview shows up to 25 rows and 12 columns.
 - In **Interpret text columns**, preview and confirm plain decimals (up to 15
   significant digits) or ISO dates (`YYYY-MM-DD`). Leading-zero codes,
   ambiguous dates and literal `NA` fail conversion. Source cells stay intact.

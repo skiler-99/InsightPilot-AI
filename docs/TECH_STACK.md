@@ -10,7 +10,8 @@ and [environment handbook](learning/01_environment_management.md) for setup.
 | --- | --- | --- |
 | Python | Language and standard library, including `os` and `logging` | Phase 1 minimum 3.13, verified on Windows 3.13.14 and Linux 3.13.5 |
 | pandas | DataFrame output, nullable text and Arrow-backed columns | Phase 2 runtime, 3.1.2 |
-| Python `csv` | Strict CSV parsing before constructing a DataFrame | Phase 2, standard library |
+| Python `csv` | Strict standard uploads and opt-in streaming records | Phase 2 and Sprint 18, standard library |
+| Python `hashlib`, `decimal` and `fractions` | Verify the selected file across scans and preserve exact sums and ratios | Sprint 18, standard library. No new runtime or build pins |
 | openpyxl | Read-only Excel worksheets with cell types | Phase 2 runtime, 3.1.5 |
 | defusedxml | Reject DTDs and XML entities in workbook parts | Phase 2 runtime, 0.7.1 |
 | PyArrow | Inspect Parquet metadata and read bounded batches | Phase 2 runtime, 27.0.0 |

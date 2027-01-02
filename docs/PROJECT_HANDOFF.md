@@ -7,7 +7,21 @@ on Python 3.13.5. Start with the [three-minute demo](DEMO.md) and
 [revenue case](CASE_STUDY.md). Verify hosted CI separately for each commit.
 The original Ask Data upgrade passed independent Linux review. The developer
 accepted the subsequent [review corrections](PROGRESS.md#flexible-query-review-corrections).
-Live Gemini, MySQL and real-world validation remain pending.
+Live Gemini, MySQL and business KPI validation remain pending.
+
+## Sprint 18
+
+Sprint 18 passed independent Linux review, including additional large-file
+boundary tests. The [earlier hosted run](https://github.com/Skiler-99/InsightPilot-AI/actions/runs/53263037549)
+covers the baseline `4673a60` only. See [Sprint 18 results](PROGRESS.md#sprint-18)
+and the [launch and validation commands](../README.md#large-local-csv).
+
+Review `launch.py` and the three `local_csv.py` modules in ingestion,
+analytics and dashboard. Run the synthetic tests without external files.
+Use the opt-in validation tool only with authorized exports. Keep those
+inputs outside this checkout. Scope is one CSV and whole-file source
+measures. Joins, uploaded-data AI, database integration and general KPI
+inference are deferred. Verify the hosted push run against its exact commit.
 
 ## Ask Data review
 

@@ -22,6 +22,52 @@
 
 **Last updated** — 2027-01-02
 
+## Sprint 18
+
+**2027-01-02 · Verified locally on Windows, Python 3.13.14.** This is a
+post-roadmap sprint based on `4673a60`. Version `0.1.0`, the original 18
+phases, standard upload caps and dependency pins are unchanged.
+
+- [Large local CSV](../README.md#large-local-csv) streams a single approved
+  export. The Windows pilot identified different change-time values on path
+  and handle queries. Change time is now compared path to path. Both checks
+  still require matching device, file ID, size and modification time.
+- Ten processed Olist exports were read separately in place. All 194 column
+  definitions matched. An independent chunked pandas C reader matched every
+  field, its order and each empty count, including ZIP padding, identifiers,
+  multiline text, accents and timestamps. Metadata empty counts matched.
+- Distinct nonempty order IDs, item price, freight, payments by type, orders
+  by status and geolocation by state reconciled against independent sets,
+  counters and Decimal sums. The validation used all source records. The
+  dictionary, KPI definitions and cross-platform records describe other
+  populations including delivered orders. This check does not establish
+  revenue or KPI equivalence. No rows or local exports are distributed.
+- Fresh process, largest input (87.39 MiB) · 1.830 s for the profile and
+  1.830 s for grouped counts, 3.660 s combined. Windows
+  `GetProcessMemoryInfo` reported a peak working set of 94.06 MiB. This
+  includes the interpreter and imports. Wall time uses `perf_counter` after
+  folder selection, excludes Streamlit and reference checks, and may benefit
+  from the OS file cache. One measurement is not a performance guarantee.
+- `python -m pip check`, both Ruff checks (103 files) and
+  `python -m pytest --tb=short` passed. 383 passed in 89.62 s with no failures
+  or skips, including 340 prior tests and 43 new tests. A generated 55,001-row
+  test exceeded 8 MiB and verified the final contribution. AppTest covered
+  launch scope, session isolation, invalidation and failed replacement.
+- `python -m insightpilot.evaluation` passed 47/47. The flexible offline
+  command returned 25 correct plans, 30 refusals, 22 clarifications and
+  25/25 correct calculations with zero model calls. An isolated regular
+  installation from local wheels passed pip check and `tests/smoke_install.py`
+  from outside the checkout, including CSV streaming and prior workflows.
+- A real loopback browser run (health HTTP 200) showed 55,004 generated
+  rows and a grouped sum of 673.45, separate zero and unavailable groups,
+  and a ten-row preview. An invalid replacement preserved the result.
+  Clearing restored ordinary uploads. Browser inputs were synthetic.
+- The developer reported that independent Linux review passed all 383 tests,
+  the offline evaluation, the flexible benchmark, a clean installation and
+  additional large-file boundary checks. See the
+  [Python checks workflow](https://github.com/Skiler-99/InsightPilot-AI/actions/workflows/ci.yml)
+  for the hosted result of each push to `main`.
+
 ## Flexible query review corrections
 
 **2027-01-02 · Windows, Python 3.13.14, version 0.1.0.** Applied the review
@@ -405,7 +451,7 @@ on Ubuntu before relying on its conclusion.
 
 Automated adapter tests use mocked transports and a simulated MySQL view.
 Only synthetic local Qwen questions have separate live verification.
-Live Gemini, MySQL and real-world validation remain pending. See the
+Live Gemini, MySQL and business KPI validation remain pending. See the
 [product limits](../README.md#interpretation-and-limits) for memory,
 precision and identifier caveats. Preserve the ignored modernization runtime.
 Reports require private filter choices to reproduce. Aggregates can reveal
@@ -415,5 +461,5 @@ assumes a trusted single-user computer.
 
 ## Next step
 
-Use the [Ask Data handoff](PROJECT_HANDOFF.md#ask-data-review) to reproduce
-the local checks. Verify the Ubuntu push run for the exact commit under review.
+Use the [Sprint 18 handoff](PROJECT_HANDOFF.md#sprint-18) to reproduce the
+checks. Further implementation requires separate developer approval.

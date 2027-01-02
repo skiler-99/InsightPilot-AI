@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Sprint 18 · Large local CSV
+
+- Added an opt-in loopback folder picker, full-file empty counts and a
+  bounded text preview. Ordinary uploads retain their original limits.
+- Added grouped row counts, exact decimal sums and averages with separate
+  empty and invalid counts. Changed files invalidate results.
+- Added synthetic scale, path, precision and session tests plus a separate
+  read-only reconciliation and process memory command for local use.
+
 ### Flexible local query intelligence
 
 - Fixed incomplete group comparisons so filtering out a requested group

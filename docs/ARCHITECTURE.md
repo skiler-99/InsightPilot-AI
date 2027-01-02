@@ -12,9 +12,20 @@ and `config.py` for the package log level. Phase 2 added a local
 [ingestion API](learning/02_data_ingestion.md) that callers can use without
 Streamlit. Phases 3 and 4 added profiling and the local dashboard.
 
-The current path is `app.py` → `dashboard` → validated table → optional
+The standard path is `app.py` → `dashboard` → validated table → optional
 interpretations → shared row mask → profile, views and JSON. A failed read
 keeps the old session table.
+
+The [large CSV workspace](../README.md#large-local-csv) is a separate
+session mode. The launcher passes one approved folder and its filesystem
+identity to the loopback process. The UI selects from a server-side list
+of direct basenames. `ingestion/local_csv.py` verifies the opened file,
+streams strict records and fingerprints the bytes. The session retains a
+profile, bounded preview, selection and at most one small result.
+`analytics/local_csv.py` uses column positions and fixed reductions over
+a second scan. A result is usable only after the digest and file identity
+checks succeed. This branch never opens DuckDB, builds a full DataFrame,
+invokes a provider or uses the ordinary dashboard's session history.
 
 Ask Data first tries a bounded grammar. A separate opt-in path lets local
 Qwen interpret new, locally screened synthetic questions. The catalog resolves
@@ -38,10 +49,14 @@ real adapters, on synthetic inputs.
 
 ```mermaid
 flowchart TD
+    Local[Explicitly approved CSV folder] --> Scan
     Demo[Built-in synthetic orders] --> Load
     File[CSV / XLSX / Parquet] --> Load
     Notes[Sample notes or TXT / Markdown] --> Index
     subgraph Session[One local Streamlit session]
+        Scan[Bounded CSV scan] --> Large[Empty counts and limited preview]
+        Large --> Rescan[Rescan and verify identity]
+        Rescan --> Groups[Count, sum or average]
         Load[Validate and retain explicit source] --> Scope[Interpretations, mapping and filters]
         Scope --> Profile[Source quality and charts]
         Scope --> Catalog[Metric catalog]

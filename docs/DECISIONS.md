@@ -326,3 +326,22 @@ only for a single unambiguous winner or lowest group. Maintain one filtered
 scope and leave source rows intact. Benchmark live requests sequentially
 under a reviewed manifest, then approve calculations separately. The small
 synthetic set measures these workflows only.
+
+## ADR 027 — Stream an explicitly approved local CSV
+
+**2027-01-02 · Accepted.** The ordinary upload and DataFrame limits protect
+interactive analytics. Several local exports exceed those limits. Retain
+that path intact and add a loopback launcher option for a trusted folder.
+Keep the original 18-phase roadmap and version.
+
+Use the standard CSV parser with bounded physical reads and logical records.
+Validate direct regular files and check the open handle. Bind each profile to
+its file identity and SHA-256 digest. Revalidate on interaction and compare
+the bytes consumed during each calculation. Close handles on every exit.
+Keep only session-local metadata, a bounded preview and aggregate results.
+
+Use fixed reductions over integer column positions, exact decimal sums and
+fractional means. Reject more than 120 groups. No SQL, DuckDB spill, new
+dependency or persistent store is needed. Each calculation costs another
+scan. Ordinary Ask Data and its locked connection remain separate. A trusted
+single-user workstation and stable local files are required.

@@ -18,7 +18,7 @@ from insightpilot.analytics.investigation import (
 from insightpilot.semantic.catalog import Catalog
 from insightpilot.workflow import History, Route, Turn
 
-from .context import remember
+from .context import clear_question, remember
 
 
 def _value(value, signed=False):
@@ -185,15 +185,8 @@ def investigation_view(frame, current, fields, active):
         if periods != [(w.start, w.end) for w in windows]:
             state.pop("study", None)
     if example or submit:
-        for name in (
-            "study",
-            "ask_pending",
-            "ask_plan",
-            "ask_answer",
-            "ask_notes",
-            "evidence",
-        ):
-            state.pop(name, None)
+        state.pop("study", None)
+        clear_question()
         try:
             if any(len(p) != 2 for p in periods):
                 raise QuestionError("Select a start and end date for both intervals.")

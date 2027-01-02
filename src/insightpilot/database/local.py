@@ -1,19 +1,19 @@
 """Compile only revalidated plans. SQL sees a small fixed schema, never source names."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from fractions import Fraction
 from threading import Timer
-from time import monotonic
+from time import monotonic, perf_counter
 
 import duckdb
 import pandas as pd
 import pyarrow as pa
 
-from insightpilot.ai.intent import Action, Group, QuestionError
+from insightpilot.ai.intent import Action, Field, Group, Operator, QuestionError, Sort
 from insightpilot.ingestion._common import MAX_CELLS, MAX_COLUMNS, MAX_ROWS
-from insightpilot.semantic.catalog import Catalog, Operation, Plan
+from insightpilot.semantic.catalog import MAX_GROUPS, Catalog, Operation, Plan
 
 
 @dataclass(frozen=True)
@@ -25,6 +25,7 @@ class Result:
     unique_sum: Decimal | None
     start: date | None
     end: date | None
+    secondary: str | None = None
 
 
 @dataclass(frozen=True)
@@ -34,6 +35,9 @@ class Answer:
     sql: str
     limit: int
     rows: int
+    ranked_more: bool = False
+    first_tied: bool = False
+    query_seconds: float = field(default=0, compare=False, repr=False)
 
 
 def _first_occurrences(frame: pd.DataFrame) -> list[bool]:
@@ -47,8 +51,8 @@ def _first_occurrences(frame: pd.DataFrame) -> list[bool]:
     return flags
 
 
-def _decimal(values: list) -> pa.Array:
-    present = [v for v in values if v is not None]
+def _decimal(values: list, bounds=()) -> pa.Array:
+    present = [v for v in values if v is not None] + list(bounds)
     scale = max((max(0, -v.as_tuple().exponent) for v in present), default=0)
     digits = max((max(0, v.adjusted() + 1) for v in present), default=0)
     if scale + digits + len(str(len(present))) > 38:
@@ -67,19 +71,37 @@ def _project(catalog: Catalog, plan: Plan) -> pa.Table:
             None if pd.isna(v) else codes.setdefault((type(v), v), len(codes))
             for v in values
         ]
-    numeric = plan.operation in (Operation.SUM, Operation.MEAN)
+    numeric = plan.operation in (
+        Operation.SUM,
+        Operation.MEAN,
+        Operation.MIN,
+        Operation.MAX,
+    )
     columns = {"v": _decimal(values) if numeric else pa.array(values, type=pa.int64())}
     if plan.intent.action is Action.COMPARE:
         columns["first_row"] = pa.array(_first_occurrences(data), type=pa.bool_())
-    if plan.dimension is not None:
-        is_date = plan.intent.group is Group.MONTH
-        labels = catalog.dimension(plan).tolist()
-        if is_date:
-            columns["d"] = pa.array(labels, type=pa.date32())
-        else:
-            columns["g"] = pa.array(
-                [None if pd.isna(v) else str(v) for v in labels], type=pa.string()
+    for i, (group, index) in enumerate(
+        zip(plan.intent.groups, (plan.dimension, plan.secondary), strict=False)
+    ):
+        columns[f"g{i}"] = pa.array(
+            catalog.labels(group, index, data), type=pa.string()
+        )
+        if group is Group.MONTH:
+            name = catalog.source.columns[index]
+            columns["d"] = pa.array(
+                catalog.fields.dates[name].loc[data.index], type=pa.date32()
             )
+    for i, (item, binding) in enumerate(
+        zip(plan.intent.filters, plan.bindings, strict=True)
+    ):
+        series = catalog.filter_series(item, binding, data)
+        if type(item.group) is Group:
+            col = pa.array(series, type=pa.string())
+        elif item.group is Field.DATE:
+            col = pa.array(series, type=pa.date32())
+        else:
+            col = _decimal(series.tolist(), binding.values)
+        columns[f"f{i}"] = col
     return pa.table(columns)
 
 
@@ -87,6 +109,8 @@ def _compile(plan: Plan) -> str:
     # No strings supplied by the caller or model are SQL fragments.
     expression = {
         Operation.ROWS: "COUNT(*)",
+        Operation.MIN: "MIN(v)",
+        Operation.MAX: "MAX(v)",
         Operation.DISTINCT: "COUNT(DISTINCT v)",
         Operation.SUM: "SUM(v)",
         Operation.MEAN: "SUM(v)",  # exact division by COUNT(v) follows locally
@@ -96,32 +120,45 @@ def _compile(plan: Plan) -> str:
         if plan.intent.action is Action.COMPARE
         else "NULL"
     )
-    month = plan.intent.group is Group.MONTH
-    period = "MIN(d), MAX(d)" if month else "NULL, NULL"
-    key = "date_trunc('month', d)" if month else "g"
-    group = plan.dimension is not None
-    prefix = (
-        f"GROUPING({key}) AS overall, {key} AS bucket"
-        if group
-        else "1 AS overall, NULL AS bucket"
-    )
+    period = "MIN(d), MAX(d)" if Group.MONTH in plan.intent.groups else "NULL, NULL"
+    keys = ("g0", "g1")[: len(plan.intent.groups)]
+    prefix = "GROUPING(g0) AS overall, g0" if keys else "1 AS overall, NULL"
+    prefix += ", g1" if len(keys) == 2 else ", NULL"
     statement = f"SELECT {prefix},\n       {expression} AS result, COUNT(v) AS valid_rows, COUNT(*) AS eligible_rows,\n       {compare} AS without_repeats, {period}\nFROM scoped_rows"
-    if group:
-        statement += f"\nWHERE {key} IS NOT NULL\nGROUP BY GROUPING SETS (({key}), ())\nORDER BY overall DESC, bucket ASC"
+    predicates = []
+    for i, binding in enumerate(plan.bindings):
+        if binding.op is Operator.IN:
+            placeholders = ", ".join("?" for _ in binding.values)
+            predicates.append(f"f{i} IN ({placeholders})")
+        else:
+            suffix = {
+                Operator.EQ: "= ?",
+                Operator.GT: "> ?",
+                Operator.LT: "< ?",
+                Operator.BETWEEN: "BETWEEN ? AND ?",
+            }[binding.op]
+            predicates.append(f"f{i} {suffix}")
+    predicates.extend(f"{k} IS NOT NULL" for k in keys)
+    if predicates:
+        statement += "\nWHERE " + " AND ".join(predicates)
+    if keys:
+        statement += f"\nGROUP BY GROUPING SETS (({', '.join(keys)}), ())\nORDER BY overall DESC, "
+        if plan.intent.sort is not Sort.LABEL and plan.operation is not Operation.MEAN:
+            direction = "DESC" if plan.intent.sort is Sort.DESC else "ASC"
+            statement += (
+                f"CASE WHEN COUNT(v) > 0 THEN {expression} END {direction} NULLS LAST, "
+            )
+        statement += ", ".join(k + " ASC" for k in keys)
     return statement + "\nLIMIT ?"
 
 
 def _result(plan: Plan, row: tuple) -> Result:
-    _, label, value, valid, rows, unique, start, end = row
+    _, label, secondary, value, valid, rows, unique, start, end = row
     if not valid and plan.operation is not Operation.ROWS:
         value = None
     elif plan.operation is Operation.MEAN:
         value = Fraction(value) / valid
-    if label is not None:
-        label = (
-            label.isoformat()[:7] if plan.intent.group is Group.MONTH else str(label)
-        )
-    return Result(label, value, valid, rows, unique, start, end)
+    return Result(label, value, valid, rows, unique, start, end, secondary)
 
 
 def _connect():
@@ -163,15 +200,17 @@ def execute(catalog: Catalog, plan: Plan, *, deadline: float | None = None) -> A
     if rows > MAX_ROWS or cols > MAX_COLUMNS or rows * cols > MAX_CELLS:
         raise QuestionError("Selection exceeds the local table limits.")
     sql = _compile(plan)
-    # Fetch one overall row plus a sentinel. Never report truncated groups.
-    limit = plan.limit + 2 if plan.dimension is not None else 1
+    # Means must be ranked by exact ratios, never by rounded SQL floats.
+    ranked = plan.intent.sort is not Sort.LABEL
+    cap = MAX_GROUPS if plan.operation is Operation.MEAN else plan.limit
+    limit = cap + 2 if plan.dimension is not None else 1
+    params = [value for b in plan.bindings for value in b.values] + [limit]
     try:
         table = _project(catalog, plan)
         with _connect() as connection:
             connection.register("scoped_rows", table)
-            if deadline is None:
-                raw = connection.execute(sql, [limit]).fetchall()
-            else:
+            timer = None
+            if deadline is not None:
                 remaining = deadline - monotonic()
                 if remaining <= 0:
                     raise QuestionError(
@@ -179,9 +218,12 @@ def execute(catalog: Catalog, plan: Plan, *, deadline: float | None = None) -> A
                     )
                 timer = Timer(remaining, connection.interrupt)
                 timer.start()
-                try:
-                    raw = connection.execute(sql, [limit]).fetchall()
-                finally:
+            try:
+                started = perf_counter()
+                raw = connection.execute(sql, params).fetchall()
+                query_seconds = perf_counter() - started
+            finally:
+                if timer is not None:
                     timer.cancel()
                     timer.join()
     except duckdb.InterruptException:
@@ -190,9 +232,26 @@ def execute(catalog: Catalog, plan: Plan, *, deadline: float | None = None) -> A
         raise QuestionError(
             "Calculation unavailable within local type or resource limits. Narrow the selection."
         ) from None
-    if len(raw) > plan.limit + 1:
+    if len(raw) > cap + 1 and (not ranked or plan.operation is Operation.MEAN):
         raise QuestionError(
             "More than 120 groups. Narrow the date range to see all results."
         )
     total, *groups = (_result(plan, row) for row in raw)
-    return Answer(total, tuple(groups), sql, limit, rows)
+    more = tied = False
+    if ranked:
+        groups = [g for g in groups if g.value is not None]
+        if plan.operation is Operation.MEAN:
+            groups.sort(key=lambda g: g.value, reverse=plan.intent.sort is Sort.DESC)
+        tied = len(groups) > 1 and groups[0].value == groups[1].value
+        more = len(groups) > plan.limit
+        groups = groups[: plan.limit]
+    return Answer(
+        total,
+        tuple(groups),
+        sql,
+        limit,
+        len(catalog.filtered(plan)),
+        more,
+        tied,
+        query_seconds,
+    )

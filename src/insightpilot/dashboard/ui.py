@@ -256,12 +256,15 @@ def _filters(frame, fields, prefix):
         name = st.selectbox("Date field", list(fields.dates), key=prefix + "date")
         series = fields.dates[name]
         valid = series.dropna().tolist()
+        # Initialize the empty range only once. Streamlit restores its tuple from
+        # state when no explicit default is supplied on subsequent reruns.
+        range_key = prefix + "range" + str(frame.columns.get_loc(name))
         bounds = st.date_input(
             "Inclusive date range",
-            value=(),
+            **({} if range_key in st.session_state else {"value": ()}),
             min_value=min(valid),
             max_value=max(valid),
-            key=prefix + "range" + str(frame.columns.get_loc(name)),
+            key=range_key,
         )
         if len(bounds) == 2:
             descriptors.append(

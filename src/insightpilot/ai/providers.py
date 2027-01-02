@@ -5,9 +5,10 @@ import os
 import re
 from dataclasses import dataclass
 from enum import StrEnum
-from http.client import HTTPConnection, HTTPException, HTTPSConnection
+from http.client import HTTPConnection, HTTPException
+from time import perf_counter
 
-from .intent import Action, Group, Intent
+from .intent import Action, Group, Intent, Sort
 
 
 class Engine(StrEnum):
@@ -71,6 +72,13 @@ def _decode(data):
     except (ValueError, TypeError, RecursionError):
         pass
     raise InvalidReply("Expected one valid JSON object.")
+
+
+def HTTPSConnection(*args, **kwargs):
+    """Cloud transport is disabled. Retain the adapter boundary for offline tests."""
+    raise PolicyError(
+        "Cloud transport is disabled. Choose offline rules or local Ollama."
+    )
 
 
 def _request(engine: Engine, path: str, body: bytes | None = None) -> dict:
@@ -139,12 +147,66 @@ def _check_local(model: str):
     )
 
 
+@dataclass
+class Inference:
+    """Per-question client timings. Tag probes are not model invocations."""
+
+    calls: int = 0
+    seconds: float = 0
+    load_seconds: float | None = None
+    compute_seconds: float | None = None
+
+    def chat(self, model: str, body: bytes) -> dict:
+        _check_local(model)
+        start = perf_counter()
+        self.calls += 1
+        try:
+            reply = _request(Engine.LOCAL, "/api/chat", body)
+            timings = [
+                reply.get(name)
+                for name in ("load_duration", "prompt_eval_duration", "eval_duration")
+            ]
+            if all(type(v) is int and 0 <= v <= 10**12 for v in timings):
+                self.load_seconds = timings[0] / 1e9
+                self.compute_seconds = (timings[1] + timings[2]) / 1e9
+            return reply
+        finally:
+            self.seconds += perf_counter() - start
+
+
+# Keep the original canonical payload vocabulary independent of new local features.
+CANONICAL_ACTIONS = (
+    Action.REVENUE,
+    Action.MEAN,
+    Action.ROWS,
+    Action.ORDERS,
+    Action.UNITS,
+    Action.COMPARE,
+)
+CANONICAL_GROUPS = (Group.NONE, Group.MONTH, Group.REGION, Group.CATEGORY)
+
+
+def canonical(intent: Intent) -> bool:
+    return (
+        type(intent) is Intent
+        and type(intent.action) is Action
+        and type(intent.group) is Group
+        and intent.action in CANONICAL_ACTIONS
+        and intent.group in CANONICAL_GROUPS
+        and intent.secondary is Group.NONE
+        and intent.sort is Sort.LABEL
+        and intent.limit is None
+        and type(intent.filters) is tuple
+        and not intent.filters
+    )
+
+
 def _schema():
     return {
         "type": "object",
         "properties": {
-            "action": {"type": "string", "enum": [a.value for a in Action]},
-            "group": {"type": "string", "enum": [g.value for g in Group]},
+            "action": {"type": "string", "enum": [a.value for a in CANONICAL_ACTIONS]},
+            "group": {"type": "string", "enum": [g.value for g in CANONICAL_GROUPS]},
         },
         "required": ["action", "group"],
         "additionalProperties": False,
@@ -152,11 +214,7 @@ def _schema():
 
 
 def _payload(provider: Provider, intent: Intent) -> bytes:
-    if (
-        type(intent) is not Intent
-        or type(intent.action) is not Action
-        or type(intent.group) is not Group
-    ):
+    if not canonical(intent):
         raise PolicyError("Only approved questions can be sent.")
     prompt = (
         "Classify the metric and grouping. Return JSON only. No grouping means none. Question: "
@@ -233,20 +291,26 @@ def propose(
     *,
     opt_in: bool = False,
     confirmed: bytes | None = None,
+    inference: Inference | None = None,
 ) -> Intent:
     """Classify only a closed, canonical question. Caller owns each confirmation."""
     if provider.engine is Engine.RULES:
         return intent
     if provider.engine is Engine.LOCAL:
         body = _payload(provider, intent)
-        _check_local(provider.model)
-        path = "/api/chat"
+        reply = (inference or Inference()).chat(provider.model, body)
     else:
         body = preview(provider, source, intent, opt_in=opt_in)
         if confirmed != body or not has_key():
             raise PolicyError("Confirm this payload and configure a Gemini key first.")
         path = f"/v1beta/models/{provider.model}:generateContent"
-    result = _proposal(_request(provider.engine, path, body), provider.engine)
+        start = perf_counter()
+        try:
+            reply = _request(provider.engine, path, body)
+        finally:
+            if inference is not None:
+                inference.seconds += perf_counter() - start
+    result = _proposal(reply, provider.engine)
     if result != intent:
         raise InvalidReply(
             "Model and local interpretation disagree. Clarify the metric or use offline rules."

@@ -6,7 +6,7 @@ from insightpilot.ai.intent import QuestionError
 from insightpilot.rag.retrieval import SAMPLE_NOTES, DocumentError, Index, check_sizes
 from insightpilot.workflow import Permission, Route, Turn
 
-from .context import clear_answers, remember
+from .context import clear_answers, clear_question, remember
 
 
 def _replace_index(index):
@@ -20,8 +20,7 @@ def _replace_index(index):
 def search_notes(question):
     Route.NOTES.require(Permission.SEARCH)
     state = st.session_state
-    for key in ("evidence", "ask_pending", "ask_plan", "ask_answer", "ask_notes"):
-        state.pop(key, None)
+    clear_question()
     index = state.setdefault("documents", Index())
     if not index.documents:
         raise QuestionError(

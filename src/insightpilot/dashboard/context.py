@@ -5,17 +5,27 @@ import streamlit as st
 from insightpilot.workflow import History, Turn
 
 
-def clear_answers():
+def clear_question():
     state = st.session_state
     for key in (
+        "ask_trace",
+        "ask_proposal",
+        "ask_pending",
         "ask_plan",
         "ask_answer",
-        "ask_pending",
+        "ask_notes",
         "evidence",
+    ):
+        state.pop(key, None)
+
+
+def clear_answers():
+    state = st.session_state
+    clear_question()
+    for key in (
         "study",
         "study_stop",
         "history",
-        "ask_notes",
         "report_bundle",
         "report_preview",
     ):
@@ -31,7 +41,8 @@ def remember(turn: Turn):
 def session_panel(view, prefix, rows):
     state = st.session_state
     if state.get("last_view") != view:
-        state.pop("ask_pending", None)
+        if "ask_pending" in state or "ask_proposal" in state:
+            clear_question()
         state.pop("report_bundle", None)
         state.pop("report_preview", None)
         state.last_view = view

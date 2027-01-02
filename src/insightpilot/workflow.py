@@ -8,7 +8,7 @@ from insightpilot.semantic.catalog import Plan
 
 
 class Permission(Enum):
-    CLASSIFY = "canonical intent only"
+    CLASSIFY = "canonical intent or approved local sample proposal"
     SELECT = "validated aggregate"
     SEARCH = "local index"
     COMPARE = "bounded intervals"

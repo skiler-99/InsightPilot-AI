@@ -14,8 +14,10 @@ from openpyxl import Workbook
 
 import insightpilot.ingestion as ingestion
 from insightpilot.ai.intent import recognize
+from insightpilot.ai.language import inspect_question
 from insightpilot.ai.providers import Engine, Provider, Source, propose
 from insightpilot.analytics import profile
+from insightpilot.analytics.answers import explanation, resolve
 from insightpilot.analytics.daily import daily_revenue
 from insightpilot.analytics.explore import fields_for
 from insightpilot.analytics.investigation import Interval, investigate
@@ -67,6 +69,35 @@ def main() -> None:
         execute(catalog, catalog.plan(intent)).total.value == frame.Revenue.sum().item()
     )
     print("Offline rules and in-memory DuckDB passed")
+    ranked = recognize("Which region generated the highest revenue?")
+    (winner,) = execute(catalog, catalog.plan(ranked)).groups
+    totals = frame.groupby("Region").Revenue.sum()
+    assert (winner.label, winner.value) == (totals.idxmax(), int(totals.max()))
+    north = recognize("North region ka total revenue kitna hai?")
+    monthly = execute(catalog, catalog.plan(recognize("By month", north)))
+    selected = frame.loc[frame.Region == "North"]
+    assert monthly.rows == len(selected) and len(monthly.groups) == 2
+    assert monthly.total.value == int(selected.Revenue.sum())
+    print("Ranked groups, question filters and follow-ups passed")
+    first = catalog.plan(intent)
+    highest, reuse = resolve(
+        "Which region contributed the most?", first, execute(catalog, first)
+    )
+    assert not reuse
+    plan = catalog.plan(highest)
+    answer = execute(catalog, plan)
+    assert f"{totals.max() / totals.sum():.2%}" in explanation(plan, answer)
+    comparison, _ = resolve("Compare it with North.", plan, answer)
+    peers = execute(catalog, catalog.plan(comparison))
+    assert {r.label: r.value for r in peers.groups} == {
+        label: int(totals[label]) for label in (totals.idxmax(), "North")
+    }
+    ranged, _ = resolve("Revenue where units between 2 and 5 and North region")
+    assert execute(catalog, catalog.plan(ranged)).total.value == int(
+        selected.loc[selected.Units.between(2, 5), "Revenue"].sum()
+    )
+    assert inspect_question("What area generated the most turnover?").limit == 1
+    print("Flexible question safety, explanations and comparisons passed offline")
     question = "How are duplicates handled?"
     assert route_question(question) is Route.NOTES
     hit = Index().add(SAMPLE_NOTES).search(question)
